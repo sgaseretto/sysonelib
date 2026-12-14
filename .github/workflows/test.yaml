@@ -7,8 +7,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
-      - name: Install the project and its dev group
-        run: uv sync --frozen
+      - name: Install the project, its dev group and the gliner extra (the GLiNER2 notebooks import gliner2)
+        run: uv sync --frozen --extra gliner
       - name: The library is the notebooks' export
         run: |
           uv run nbdev-export
