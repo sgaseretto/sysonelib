@@ -311,9 +311,19 @@ def _load_gliner(path:Path, device=None, **kw):
     from sysone.gliner import GlinerDecider
     return GlinerDecider.load(str(path), device=device, **kw)
 
+def _is_d1(path:Path) -> bool:
+    if (path / "sysone_d1.json").exists(): return True
+    cfg = path / "config.json"
+    return cfg.exists() and "D1Model" in (json.loads(cfg.read_text()).get("architectures") or [])
+
+def _load_d1(path:Path, device=None, **kw):
+    from sysone.d1 import D1Decider
+    return D1Decider.load(str(path), device=device, **kw)
+
 DECIDER_BACKENDS = [("sysone", lambda p: (p / "sysone.json").exists(), _load_sysone),
                     ("laya", lambda p: (p / "rl_agent_config.json").exists(), _load_laya),
-                    ("gliner2", _is_gliner, _load_gliner)]
+                    ("gliner2", _is_gliner, _load_gliner),
+                    ("d1", _is_d1, _load_d1)]
 
 def _local(path, subfolder=None, revision=None) -> Path:
     p = Path(path).expanduser()
@@ -326,13 +336,14 @@ def _local(path, subfolder=None, revision=None) -> Path:
 
 @patch(cls_method=True)
 def load(cls:Decider, path, device=None, subfolder:str|None=None, revision:str|None=None, **kw):
-    "The decider stored at `path` (a folder, a Hub repo, or `owner/repo/subfolder`): sysone, Laya or GLiNER2"
+    "The decider stored at `path` (a folder, a Hub repo, or `owner/repo/subfolder`): sysone, Laya, GLiNER2 or d1"
     if subfolder is None: path, subfolder = split_repo(str(path))
     p = _local(path, subfolder, revision)
     device = device if device is not None else default_device()
     for name, detect, load in DECIDER_BACKENDS:
         if detect(p): return load(p, device=device, **kw)
-    raise ValueError(f"{path}: neither a sysone export (sysone.json), a Laya checkpoint (rl_agent_config.json) nor a GLiNER2 checkpoint")
+    raise ValueError(f"{path}: neither a sysone export (sysone.json), a Laya checkpoint (rl_agent_config.json), a GLiNER2 checkpoint "
+                     "nor a d1 checkpoint (a config naming D1Model, or sysone_d1.json)")
 
 # %% ../nbs/06_inference.ipynb #303d77db
 def _lora_kw(meta:dict) -> dict:
