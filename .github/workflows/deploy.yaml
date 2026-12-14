@@ -19,8 +19,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
-      - name: Install the project, its dev group and Quarto
-        run: uv sync --frozen --group docs
+      - name: Install the project, its dev group, the gliner extra (the GLiNER2 notebooks import gliner2) and Quarto
+        run: uv sync --frozen --group docs --extra gliner
       - name: "Build the docs (offline: the notebooks keep their outputs and use nbs/fixtures only)"
         env:
           HF_HUB_OFFLINE: "1"
