@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Jobs in Modal sandboxes: a CPU, or one to eight T4, L4, A10, L40S, A100, H100, H200 or B200 GPUs, for up to a day; the job’s files on a Modal Volume, an image Modal builds once from sysone’s requirements, the log followed, the job stopped from here, and sessions resumed from the volume.">
+
+<title>modal – sysone</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-33b3658179e723f1cbdfda98a857a1dd.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+
+<link rel="stylesheet" href="styles.css">
+<meta property="og:title" content="modal – sysone">
+<meta property="og:description" content="Jobs in Modal sandboxes: a CPU, or one to eight T4, L4, A10, L40S, A100, H100, H200 or B200 GPUs, for up to a day; the job’s files on a Modal Volume, an image Modal builds once from sysone’s requirements, the log followed, the job stopped from here, and sessions resumed from the volume.">
+<meta property="og:site_name" content="sysone">
+<meta name="twitter:title" content="modal – sysone">
+<meta name="twitter:description" content="Jobs in Modal sandboxes: a CPU, or one to eight T4, L4, A10, L40S, A100, H100, H200 or B200 GPUs, for up to a day; the job’s files on a Modal Volume, an image Modal builds once from sysone’s requirements, the log followed, the job stopped from here, and sessions resumed from the volume.">
+<meta name="twitter:card" content="summary">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">sysone</span>
+    </a>
+  </div>
+        <div class="quarto-navbar-tools tools-end">
+</div>
+          <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./modal.html">modal</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">sysone</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./core.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">core</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./template.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">template</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">data</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">models</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./losses.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">losses</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./metrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">metrics</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./learner.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">learner</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./record.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">record</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./checkpoint.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">checkpoint</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">inference</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./backends.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">backends</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./cache.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">cache</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./datasets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">datasets</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./evaluate.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">evaluate</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./interpret.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">interpret</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./text.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">text</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./zeroshot.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">zeroshot</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./neomme.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">multimodal</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./screens.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">screens</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./protein.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">protein</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./modernvbert.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">modernvbert</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./mdlm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">mdlm</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./d1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">d1</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./strands.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">strands-decider</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./gliner_encoder.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">GLiNER encoder</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./gliner_backend.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">GLiNER backend</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./gliner_distill.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">GLiNER distillation</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./gliner_multitask.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">GLiNER multitask</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./market_data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Market data</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./cloud.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">cloud</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./hub.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">hub</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./auth.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">auth</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./track.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">track</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./colab.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">colab</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./kaggle.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">kaggle</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./modal.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">modal</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./xla.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">xla</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./aws.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">aws</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./deploy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">deploy</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./cli.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">cli</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./figures.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">figures</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">tutorials</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tutorials/neomme_images.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">NeoMME on images: digits and hot dogs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tutorials/modernvbert_images.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ModernVBERT on images: digits and hot dogs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tutorials/neomme_vs_modernvbert.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">NeoMME and ModernVBERT, side by side</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tutorials/protein_decisions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ProtST as a decision model: zero-shot, then a head</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tutorials/gliner_decide.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">GLiNER2.5-Decide under the sysone head</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tutorials/web_text.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Web pages as text</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tutorials/web_screens.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Web pages as screenshots</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tutorials/interpretation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Interpreting decisions: text, images and proteins</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tutorials/reshaping_datasets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reshaping datasets: one label, many questions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tutorials/game_logs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Decisions from game logs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tutorials/mdlm_browser.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A diffusion model as a browser agent</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tutorials/system_one_multi.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">System-One Multi: one GLiNER2 model for decisions, entities and relations</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#hardware-and-data" id="toc-hardware-and-data" class="nav-link active" data-scroll-target="#hardware-and-data">Hardware and data</a></li>
+  <li><a href="#the-image" id="toc-the-image" class="nav-link" data-scroll-target="#the-image">The image</a></li>
+  <li><a href="#cost" id="toc-cost" class="nav-link" data-scroll-target="#cost">Cost</a></li>
+  <li><a href="#starting-and-following-a-job" id="toc-starting-and-following-a-job" class="nav-link" data-scroll-target="#starting-and-following-a-job">Starting and following a job</a></li>
+  <li><a href="#a-job-on-a-stand-in-modal" id="toc-a-job-on-a-stand-in-modal" class="nav-link" data-scroll-target="#a-job-on-a-stand-in-modal">A job on a stand-in Modal</a></li>
+  <li><a href="#sessions" id="toc-sessions" class="nav-link" data-scroll-target="#sessions">Sessions</a></li>
+  <li><a href="#on-real-modal" id="toc-on-real-modal" class="nav-link" data-scroll-target="#on-real-modal">On real Modal</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/sgaseretto/sysonelib/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div><div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="modal.html.md"><i class="bi bi-file-code"></i>Markdown</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">modal</h1>
+</div>
+
+<div>
+  <div class="description">
+    Jobs in Modal sandboxes: a CPU, or one to eight T4, L4, A10, L40S, A100, H100, H200 or B200 GPUs, for up to a day; the job’s files on a Modal Volume, an image Modal builds once from sysone’s requirements, the log followed, the job stopped from here, and sessions resumed from the volume.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<!-- WARNING: THIS FILE WAS AUTOGENERATED! DO NOT EDIT! -->
+<p><a href="https://modal.com">Modal</a> runs containers on demand and bills them by the second. A sysone job there is a Modal <em>sandbox</em>, a container that runs one command until it ends, for up to 24 hours, which suits the <a href="./cloud.html#the-jobs-files">runner</a>: it is started once, left alone, and looked at again from here, now or from another session tomorrow.</p>
+<ol type="1">
+<li>The job’s folder (entry, data, wheel, runner) is uploaded to a Modal <strong>Volume</strong>, <code>sysone-jobs</code> by default, under the job’s id. The sandbox mounts the volume at <code>/jobs</code>, so the runner works in <code>/jobs/&lt;job id&gt;</code> and everything it writes there stays: the log, the outputs, the checkpoints, the feature cache.</li>
+<li>The sandbox’s <strong>image</strong> is Debian with Python 3.12 and sysone’s requirements, read from the job’s wheel; Modal builds it the first time and keeps it, so later jobs with the same requirements start at once. The runner installs the wheel itself, which is quick with every dependency in place.</li>
+<li>The sandbox runs the runner with its output in <code>job.log</code>. A poll asks Modal whether the sandbox has ended and reads the log: from the running sandbox, and from the volume once it has stopped. At the end it brings <code>outputs.tar.gz</code> back from the volume.</li>
+</ol>
+<p>What Modal allows shapes less than on Colab or Kaggle: secrets reach a sandbox (the Hub token, so a job pushes its export and its checkpoints itself), <code>job.stop()</code> stops it, and the volume outlives every sandbox, so a resumed job reads its predecessor’s checkpoint where it was written. Two things to know:</p>
+<ul>
+<li><strong>Cost.</strong> Modal has no free GPU quota: the Starter plan gives $30 of credit a month, and a GPU needs a payment method on file. A job without <code>max_hours</code> stops after two hours, and <code>Modal(budget=...)</code> refuses a job that could take the month past a budget; the one hard cap, though, is the workspace budget on Modal’s Usage &amp; Billing page (see <a href="#cost">cost</a>).</li>
+<li><strong>Preemption.</strong> A sandbox with a GPU can be preempted. Its job then ends as <code>error</code>, but its last <a href="./checkpoint.html">checkpoint</a> is on the volume, and <code>job.resume()</code> picks up from it (see <a href="#sessions">sessions</a>).</li>
+</ul>
+<p>The client is an extra, <code>pip install "sysone[modal]"</code>, and signs in once with <code>modal setup</code> (or <code>login("modal")</code>, see <a href="./auth.html#modal">auth</a>).</p>
+<div id="45a22286" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:45.765182+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:45.769340+00:00&quot;,&quot;total&quot;:0.0041599919999839585}}" data-execution_count="4">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/modal.py#L20" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="modalerror" class="level3">
+<h3 class="anchored" data-anchor-id="modalerror">ModalError</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> ModalError(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>args, <span class="op">**</span>kwargs</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Modal refused, or failed at, an operation</em></p>
+</section>
+</div>
+<section id="hardware-and-data" class="level2">
+<h2 class="anchored" data-anchor-id="hardware-and-data">Hardware and data</h2>
+<p>Modal names its GPUs by model, <code>"A100:2"</code> for two on one machine, up to eight (four A10s). The A10G of other clouds is Modal’s A10, and an <code>A100</code> may come with 80 GB at the price of 40. A sandbox gets <code>cpu</code> cores and <a href="https://sgaseretto.github.io/sysonelib/record.html#memory_gb"><code>memory_gb</code></a> beside its GPU, whichever it has: 2 and 8 GB by default, which a sandbox pays three times the list price for (see <a href="#cost">cost</a>).</p>
+<p>Local data travels with the job to the volume, whatever its size. Data already on a Modal Volume is named <code>modal:volume/path</code> and read where it is: on the jobs’ volume through its mount, on another volume through a mount of its own under <code>/volumes</code>.</p>
+<div id="2efbaf68" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:45.770529+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:45.772700+00:00&quot;,&quot;total&quot;:0.0021732280000037463}}" data-execution_count="6">
+<hr>
+<p><a href="https://github.com/AnswerDotAI/nbdev/blob/main/nbdev/showdoc.py#LNone" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="show_doc" class="level3">
+<h3 class="anchored" data-anchor-id="show_doc">show_doc</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> show_doc(</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    sym, <span class="co"># Symbol to document</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    renderer<span class="op">=</span><span class="va">None</span>, <span class="co"># Optional renderer (defaults to markdown)</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    name:<span class="bu">str</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, <span class="co"># Optionally override displayed name of `sym`</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    title_level:<span class="bu">int</span><span class="op">=</span><span class="dv">3</span>, <span class="co"># Heading level to use for symbol name</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Show signature and docstring for <code>sym</code></em></p>
+</section>
+</div>
+<div id="109eb411" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:45.772755+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:45.774838+00:00&quot;,&quot;total&quot;:0.0020851239999899462}}" data-execution_count="7">
+<hr>
+<p><a href="https://github.com/AnswerDotAI/nbdev/blob/main/nbdev/showdoc.py#LNone" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="show_doc-1" class="level3">
+<h3 class="anchored" data-anchor-id="show_doc-1">show_doc</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> show_doc(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    sym, <span class="co"># Symbol to document</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    renderer<span class="op">=</span><span class="va">None</span>, <span class="co"># Optional renderer (defaults to markdown)</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    name:<span class="bu">str</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, <span class="co"># Optionally override displayed name of `sym`</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    title_level:<span class="bu">int</span><span class="op">=</span><span class="dv">3</span>, <span class="co"># Heading level to use for symbol name</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Show signature and docstring for <code>sym</code></em></p>
+</section>
+</div>
+<div id="3cc3817d" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:45.774892+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:45.776963+00:00&quot;,&quot;total&quot;:0.002072483999995711}}" data-execution_count="8">
+<hr>
+<p><a href="https://github.com/AnswerDotAI/nbdev/blob/main/nbdev/showdoc.py#LNone" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="show_doc-2" class="level3">
+<h3 class="anchored" data-anchor-id="show_doc-2">show_doc</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> show_doc(</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    sym, <span class="co"># Symbol to document</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    renderer<span class="op">=</span><span class="va">None</span>, <span class="co"># Optional renderer (defaults to markdown)</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    name:<span class="bu">str</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, <span class="co"># Optionally override displayed name of `sym`</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    title_level:<span class="bu">int</span><span class="op">=</span><span class="dv">3</span>, <span class="co"># Heading level to use for symbol name</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Show signature and docstring for <code>sym</code></em></p>
+</section>
+</div>
+<div id="1d51a38d" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:45.777015+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:45.779130+00:00&quot;,&quot;total&quot;:0.002117432999995117}}" data-execution_count="9">
+<hr>
+<p><a href="https://github.com/AnswerDotAI/nbdev/blob/main/nbdev/showdoc.py#LNone" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="show_doc-3" class="level3">
+<h3 class="anchored" data-anchor-id="show_doc-3">show_doc</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> show_doc(</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    sym, <span class="co"># Symbol to document</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    renderer<span class="op">=</span><span class="va">None</span>, <span class="co"># Optional renderer (defaults to markdown)</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    name:<span class="bu">str</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, <span class="co"># Optionally override displayed name of `sym`</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    title_level:<span class="bu">int</span><span class="op">=</span><span class="dv">3</span>, <span class="co"># Heading level to use for symbol name</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Show signature and docstring for <code>sym</code></em></p>
+</section>
+</div>
+<div id="36b9b223" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>mb <span class="op">=</span> Modal()</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>test_eq([machine(mb, hardware(h)) <span class="cf">for</span> h <span class="kw">in</span> (<span class="st">"cpu"</span>, <span class="st">"t4"</span>, <span class="st">"a10g"</span>, <span class="st">"l40s"</span>, <span class="st">"a100x2"</span>, <span class="st">"h100x8"</span>)], [<span class="st">"cpu"</span>, <span class="st">"T4"</span>, <span class="st">"A10"</span>, <span class="st">"L40S"</span>, <span class="st">"A100:2"</span>, <span class="st">"H100:8"</span>])</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>test_fail(<span class="kw">lambda</span>: machine(mb, GPU(<span class="st">"A10"</span>, <span class="dv">8</span>)), contains<span class="op">=</span><span class="st">"at most 4"</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>test_fail(<span class="kw">lambda</span>: machine(mb, hardware(<span class="st">"v5e-1"</span>)), contains<span class="op">=</span><span class="st">"has no"</span>)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>test_eq(stage(as_data(<span class="st">"modal:sysone-jobs/datasets/emotions.jsonl"</span>), mb, <span class="st">"SYSONE_DATA"</span>), {<span class="st">"env"</span>: {<span class="st">"SYSONE_DATA"</span>: <span class="st">"/jobs/datasets/emotions.jsonl"</span>}})</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>test_eq(stage(as_data(<span class="st">"modal:corpora/news"</span>), mb, <span class="st">"SYSONE_DATA"</span>), {<span class="st">"env"</span>: {<span class="st">"SYSONE_DATA"</span>: <span class="st">"/volumes/corpora/news"</span>}, <span class="st">"modal_volumes"</span>: {<span class="st">"corpora"</span>: <span class="st">"/volumes/corpora"</span>}})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="the-image" class="level2">
+<h2 class="anchored" data-anchor-id="the-image">The image</h2>
+<p><a href="https://sgaseretto.github.io/sysonelib/modal.html#job_requirements"><code>job_requirements</code></a> reads what sysone needs from the job’s wheel (its <code>Requires-Dist</code>, without the optional extras), or names the release when the job installs one, and adds the job’s own packages. <a href="https://sgaseretto.github.io/sysonelib/modal.html#modal_image"><code>modal_image</code></a> puts them in Debian slim with the backend’s Python, or in <code>Modal(image=...)</code>, a registry image to start from. The definition is the same for every job with the same requirements, which is what lets Modal keep one build for all of them.</p>
+<div id="905bb680" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:45.780246+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:45.782114+00:00&quot;,&quot;total&quot;:0.0018701959999987139}}" data-execution_count="11">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/modal.py#L67" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="modal_image" class="level3">
+<h3 class="anchored" data-anchor-id="modal_image">modal_image</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> modal_image(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    b:sysone.cloud.Modal, reqs:<span class="bu">list</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Debian slim with the backend’s Python (or the registry image <code>b.image</code>), with <code>reqs</code> installed</em></p>
+</section>
+</div>
+<div id="3bfb3e66" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:45.782164+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:45.784175+00:00&quot;,&quot;total&quot;:0.002013193999999885}}" data-execution_count="12">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/modal.py#L56" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="job_requirements" class="level3">
+<h3 class="anchored" data-anchor-id="job_requirements">job_requirements</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> job_requirements(</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    folder, spec:<span class="bu">dict</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">list</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>What a job’s image installs: sysone’s requirements (read from the job’s wheel, or its release) and the job’s other packages</em></p>
+</section>
+</div>
+<div id="0c8b36ac" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>script <span class="op">=</span> Path(tempfile.mkdtemp()) <span class="op">/</span> <span class="st">"train.py"</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>script.write_text(<span class="st">"""import os</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="st">from sysone.data import TypedDecisions</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="st">from sysone.learner import decision_learner</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="st">from sysone.cloud import job_input, job_output</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="st">data = TypedDecisions.from_json(job_input("data"), valid=0.25, calib=0.2)</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="st">learn = decision_learner(data, os.environ["ENCODER"], train="head", logging_steps=1, disable_tqdm=True)</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="st">learn.fit(1, lr=1e-3)</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="st">learn.export(job_output())</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="st">open(os.path.join(os.path.dirname(job_output()), "token_seen"), "w").write(str(os.environ.get("HF_TOKEN") == "hf_not_a_real_token"))</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>os.environ <span class="op">|=</span> {<span class="st">"SYSONE_JOBS"</span>: <span class="bu">str</span>(Path(tempfile.mkdtemp()) <span class="op">/</span> <span class="st">"jobs.json"</span>), <span class="st">"SYSONE_JOBS_DIR"</span>: tempfile.mkdtemp()}</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>wj <span class="op">=</span> remote(script, on<span class="op">=</span><span class="st">"modal"</span>, hw<span class="op">=</span><span class="st">"t4"</span>, data<span class="op">=</span><span class="st">"fixtures/typed_decisions_tiny.jsonl"</span>, track<span class="op">=</span><span class="va">True</span>, dry_run<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>reqs <span class="op">=</span> job_requirements(wj.folder, json.loads((Path(wj.folder) <span class="op">/</span> <span class="st">"job.json"</span>).read_text()))</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">any</span>(r.startswith(<span class="st">"torch"</span>) <span class="cf">for</span> r <span class="kw">in</span> reqs) <span class="kw">and</span> <span class="bu">any</span>(r.startswith(<span class="st">"transformers"</span>) <span class="cf">for</span> r <span class="kw">in</span> reqs) <span class="kw">and</span> <span class="st">"mlflow&gt;=3.16"</span> <span class="kw">in</span> reqs</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>test_eq([r <span class="cf">for</span> r <span class="kw">in</span> reqs <span class="cf">if</span> <span class="st">"extra"</span> <span class="kw">in</span> r], [])</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>reqs[:<span class="dv">4</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>/Users/sebastiangonzalezaseretto/computer-science/sysonelib/sysone/cloud.py:550: UserWarning: no max_hours: this modal job stops after 2 h (remote(max_hours=...) or Modal(max_hours=...) changes it)
+  warnings.warn(f"no max_hours: this {b.name} job stops after {max_hours:g} h (remote(max_hours=...) or {type(b).__name__}(max_hours=...) changes it)")</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<pre><code>['torch&gt;=2.8', 'transformers&gt;=5.0', 'peft&gt;=0.20', 'accelerate&gt;=1.0']</code></pre>
+</div>
+</div>
+</section>
+<section id="cost" class="level2">
+<h2 class="anchored" data-anchor-id="cost">Cost</h2>
+<p>Modal bills a sandbox by the second: its GPU at list price, and its CPU and memory at three times theirs. At the list prices of October 2026 a T4 costs $0.59 an hour, an L4 $0.80, an A100 $2.10, an H100 $3.95, and the default 2 cores and 8 GB add $0.47 an hour, whatever the GPU; <code>Modal(cpu=..., memory_gb=...)</code> changes them. Three things keep that bounded:</p>
+<ul>
+<li><strong>A limit for every job.</strong> A job with no <code>max_hours</code> gets the backend’s, <code>Modal(max_hours=2.0)</code>, with a warning saying so; a sandbox lives at most <code>max_hours</code> plus <code>MODAL_GRACE</code>. A forgotten job costs two hours, not Modal’s longest, a day.</li>
+<li><strong>A budget, checked here.</strong> With <code>Modal(budget=30)</code>, a job is refused before anything is uploaded when this month’s usage so far, plus the most the job can cost (its rates for its whole lifetime), would pass the budget. The usage is Modal’s own figure for the month, before credits, which is what Modal’s workspace budget counts too. When Modal does not give it (a plan without billing data, a fresh workspace), the check warns and steps aside.</li>
+<li><strong>The hard cap, on Modal.</strong> Only Modal can stop what is already running: the workspace budget on its Usage &amp; Billing page caps the month’s usage (set it to $30 to stay within the Starter credit), and Modal stops workloads at it. Owners and managers set it in the dashboard; there is no API for it.</li>
+</ul>
+<p><a href="https://sgaseretto.github.io/sysonelib/modal.html#modal_spend"><code>modal_spend</code></a> is the month’s usage so far, the figure <code>modal billing summary</code> shows. <code>modal billing report --for today -r h</code> shows the cost by the hour, of the <code>sysone</code> app as a whole: Modal reports cost by app, not by sandbox, and a sandbox’s tags (each carries its job’s id) do not reach the report. The first real run (three CPU jobs, the image built once) came to $0.06.</p>
+<div id="24e49959" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:45.785518+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:45.787616+00:00&quot;,&quot;total&quot;:0.0021003070000062962}}" data-execution_count="14">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/modal.py#L89" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="check_budget" class="level3">
+<h3 class="anchored" data-anchor-id="check_budget">check_budget</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> check_budget(</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    b:sysone.cloud.Modal, machine:<span class="bu">str</span>, hours:<span class="bu">float</span>, spent:<span class="bu">float</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Refuse a job that could take the month’s usage past <code>b.budget</code>; warn instead when the month’s usage is not known</em></p>
+</section>
+</div>
+<div id="73ce83b2" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:45.787664+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:45.789414+00:00&quot;,&quot;total&quot;:0.001751766000012367}}" data-execution_count="15">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/modal.py#L84" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="modal_spend" class="level3">
+<h3 class="anchored" data-anchor-id="modal_spend">modal_spend</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> modal_spend()<span class="op">-&gt;</span><span class="bu">float</span> <span class="op">|</span> <span class="va">None</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>This month’s Modal usage so far, in dollars, before credits (what the workspace budget counts), or None when Modal does not give it</em></p>
+</section>
+</div>
+<div id="ba9ebc3b" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:45.789462+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:45.791348+00:00&quot;,&quot;total&quot;:0.0018876640000087264}}" data-execution_count="16">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/modal.py#L78" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="job_cost" class="level3">
+<h3 class="anchored" data-anchor-id="job_cost">job_cost</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> job_cost(</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    b:sysone.cloud.Modal, machine:<span class="bu">str</span>, hours:<span class="bu">float</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">float</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>The most a sandbox on <a href="https://sgaseretto.github.io/sysonelib/cloud.html#machine"><code>machine</code></a> (<code>cpu</code>, <code>T4</code>, <code>A100:2</code>) can cost in <code>hours</code>: its GPUs, and the backend’s cores and memory at the sandbox rate</em></p>
+</section>
+</div>
+<div id="e2542e1b" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>test_close(job_cost(Modal(), <span class="st">"T4"</span>, <span class="dv">1</span>), <span class="fl">0.59</span> <span class="op">+</span> <span class="fl">0.47</span>, eps<span class="op">=</span><span class="fl">0.01</span>)                       <span class="co"># a T4, and 2 cores and 8 GB at the sandbox rate</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>test_close(job_cost(Modal(), <span class="st">"A100:2"</span>, <span class="dv">1</span>) <span class="op">-</span> job_cost(Modal(), <span class="st">"cpu"</span>, <span class="dv">1</span>), <span class="dv">2</span> <span class="op">*</span> <span class="fl">2.10</span>, eps<span class="op">=</span><span class="fl">0.01</span>)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>check_budget(Modal(budget<span class="op">=</span><span class="dv">30</span>), <span class="st">"T4"</span>, <span class="dv">2</span>, spent<span class="op">=</span><span class="fl">20.0</span>)                                    <span class="co"># 20 + 2.12: fits</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>test_fail(<span class="kw">lambda</span>: check_budget(Modal(budget<span class="op">=</span><span class="dv">30</span>), <span class="st">"H100"</span>, <span class="dv">2</span>, spent<span class="op">=</span><span class="fl">25.0</span>), contains<span class="op">=</span><span class="st">"past the budget of $30"</span>)</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>check_budget(Modal(), <span class="st">"H100:8"</span>, <span class="dv">24</span>, spent<span class="op">=</span><span class="fl">1e6</span>)                                          <span class="co"># no budget, no check</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> warnings.catch_warnings(record<span class="op">=</span><span class="va">True</span>) <span class="im">as</span> w:</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    warnings.simplefilter(<span class="st">"always"</span>)</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    check_budget(Modal(budget<span class="op">=</span><span class="dv">30</span>), <span class="st">"T4"</span>, <span class="dv">2</span>, spent<span class="op">=</span><span class="va">None</span>) <span class="cf">if</span> modal_spend() <span class="kw">is</span> <span class="va">None</span> <span class="cf">else</span> <span class="va">None</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>test_eq(<span class="bu">any</span>(<span class="st">"not checked here"</span> <span class="kw">in</span> <span class="bu">str</span>(x.message) <span class="cf">for</span> x <span class="kw">in</span> w) <span class="kw">or</span> modal_spend() <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>, <span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="starting-and-following-a-job" class="level2">
+<h2 class="anchored" data-anchor-id="starting-and-following-a-job">Starting and following a job</h2>
+<p><a href="https://sgaseretto.github.io/sysonelib/cloud.html#submit"><code>submit</code></a> checks the <a href="#cost">budget</a>, uploads the folder, then creates the sandbox: the runner as its command (its output appended to <code>job.log</code>), the image, the GPU, <code>cpu</code> and <a href="https://sgaseretto.github.io/sysonelib/record.html#memory_gb"><code>memory_gb</code></a>, the jobs’ volume at <code>/jobs</code> and any other volume the data names, the secrets, and a lifetime of <code>max_hours</code> plus <code>MODAL_GRACE</code>, which leaves the runner time to pack the outputs after it stops the entry (a job gets the backend’s <code>max_hours</code> when it names none). The sandbox’s id is the job’s <code>ref</code>.</p>
+<p><a href="https://sgaseretto.github.io/sysonelib/cloud.html#poll"><code>poll</code></a> asks Modal whether the sandbox has ended and reads the log: from the running sandbox, whose files are always current, and once it has stopped from the volume, which Modal commits as the sandbox stops. An ended job’s status is the runner’s <code>status.json</code> on the volume, read again for a few seconds should the commit lag; a sandbox that stopped without writing one (preempted, out of memory, stopped from here) ends as <code>error</code>, or <code>stopped</code>. <a href="https://sgaseretto.github.io/sysonelib/cloud.html#cancel"><code>cancel</code></a> terminates the sandbox, and <a href="https://sgaseretto.github.io/sysonelib/cloud.html#collect"><code>collect</code></a> unpacks the outputs the last poll brought back.</p>
+<div id="6fd7f7c7" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:45.793953+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:45.796092+00:00&quot;,&quot;total&quot;:0.002140407000013056}}" data-execution_count="18">
+<hr>
+<p><a href="https://github.com/AnswerDotAI/nbdev/blob/main/nbdev/showdoc.py#LNone" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="show_doc-4" class="level3">
+<h3 class="anchored" data-anchor-id="show_doc-4">show_doc</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> show_doc(</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    sym, <span class="co"># Symbol to document</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    renderer<span class="op">=</span><span class="va">None</span>, <span class="co"># Optional renderer (defaults to markdown)</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    name:<span class="bu">str</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, <span class="co"># Optionally override displayed name of `sym`</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    title_level:<span class="bu">int</span><span class="op">=</span><span class="dv">3</span>, <span class="co"># Heading level to use for symbol name</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Show signature and docstring for <code>sym</code></em></p>
+</section>
+</div>
+<div id="b20b702a" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:45.796144+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:45.798248+00:00&quot;,&quot;total&quot;:0.0021061660000043503}}" data-execution_count="19">
+<hr>
+<p><a href="https://github.com/AnswerDotAI/nbdev/blob/main/nbdev/showdoc.py#LNone" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="show_doc-5" class="level3">
+<h3 class="anchored" data-anchor-id="show_doc-5">show_doc</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> show_doc(</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    sym, <span class="co"># Symbol to document</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    renderer<span class="op">=</span><span class="va">None</span>, <span class="co"># Optional renderer (defaults to markdown)</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    name:<span class="bu">str</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, <span class="co"># Optionally override displayed name of `sym`</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>    title_level:<span class="bu">int</span><span class="op">=</span><span class="dv">3</span>, <span class="co"># Heading level to use for symbol name</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Show signature and docstring for <code>sym</code></em></p>
+</section>
+</div>
+<div id="42c207e9" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:45.798297+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:45.800345+00:00&quot;,&quot;total&quot;:0.0020493789999989076}}" data-execution_count="20">
+<hr>
+<p><a href="https://github.com/AnswerDotAI/nbdev/blob/main/nbdev/showdoc.py#LNone" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="show_doc-6" class="level3">
+<h3 class="anchored" data-anchor-id="show_doc-6">show_doc</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> show_doc(</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    sym, <span class="co"># Symbol to document</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    renderer<span class="op">=</span><span class="va">None</span>, <span class="co"># Optional renderer (defaults to markdown)</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    name:<span class="bu">str</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, <span class="co"># Optionally override displayed name of `sym`</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    title_level:<span class="bu">int</span><span class="op">=</span><span class="dv">3</span>, <span class="co"># Heading level to use for symbol name</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Show signature and docstring for <code>sym</code></em></p>
+</section>
+</div>
+<div id="6a7675d9" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:45.800391+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:45.802476+00:00&quot;,&quot;total&quot;:0.0020873480000034306}}" data-execution_count="21">
+<hr>
+<p><a href="https://github.com/AnswerDotAI/nbdev/blob/main/nbdev/showdoc.py#LNone" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="show_doc-7" class="level3">
+<h3 class="anchored" data-anchor-id="show_doc-7">show_doc</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> show_doc(</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    sym, <span class="co"># Symbol to document</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    renderer<span class="op">=</span><span class="va">None</span>, <span class="co"># Optional renderer (defaults to markdown)</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    name:<span class="bu">str</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, <span class="co"># Optionally override displayed name of `sym`</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    title_level:<span class="bu">int</span><span class="op">=</span><span class="dv">3</span>, <span class="co"># Heading level to use for symbol name</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Show signature and docstring for <code>sym</code></em></p>
+</section>
+</div>
+</section>
+<section id="a-job-on-a-stand-in-modal" class="level2">
+<h2 class="anchored" data-anchor-id="a-job-on-a-stand-in-modal">A job on a stand-in Modal</h2>
+<p>The round trip runs here against a stand-in for the Modal client: a <code>modal</code> module whose volumes are folders, whose images are lists of their build steps, and whose sandboxes are processes of this machine running the command with the volumes’ mount points mapped to those folders. It writes down every call, with the names of the secrets but never their values:</p>
+<div id="53403020" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>FAKE <span class="op">=</span> <span class="vs">r'''import contextlib, json, os, shlex, shutil, signal, subprocess, sys</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="vs">ROOT = os</span><span class="dv">.</span><span class="vs">environ</span><span class="pp">["FAKE_MODAL_ROOT"]</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="vs">def _note</span><span class="kw">(</span><span class="op">*</span><span class="vs">a</span><span class="kw">)</span><span class="vs">:</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="vs">    with open</span><span class="kw">(</span><span class="vs">os</span><span class="dv">.</span><span class="vs">path</span><span class="dv">.</span><span class="vs">join</span><span class="kw">(</span><span class="vs">ROOT, "calls</span><span class="dv">.</span><span class="vs">log"</span><span class="kw">)</span><span class="vs">, "a"</span><span class="kw">)</span><span class="vs"> as f: f</span><span class="dv">.</span><span class="vs">write</span><span class="kw">(</span><span class="vs">json</span><span class="dv">.</span><span class="vs">dumps</span><span class="kw">(</span><span class="vs">a, default=str</span><span class="kw">)</span><span class="vs"> </span><span class="op">+</span><span class="vs"> "</span><span class="ch">\n</span><span class="vs">"</span><span class="kw">)</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="vs">class App:</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="vs">    @staticmethod</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="vs">    def lookup</span><span class="kw">(</span><span class="vs">name, create_if_missing=False, </span><span class="op">**</span><span class="vs">kw</span><span class="kw">)</span><span class="vs">: _note</span><span class="kw">(</span><span class="vs">"app", name</span><span class="kw">)</span><span class="vs">; return App</span><span class="kw">()</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="vs">class Secret:</span></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a><span class="vs">    def __init__</span><span class="kw">(</span><span class="vs">self, env</span><span class="kw">)</span><span class="vs">: self</span><span class="dv">.</span><span class="vs">env = env</span></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a><span class="vs">    @staticmethod</span></span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a><span class="vs">    def from_dict</span><span class="kw">(</span><span class="vs">env_dict={}</span><span class="kw">)</span><span class="vs">: _note</span><span class="kw">(</span><span class="vs">"secret", sorted</span><span class="kw">(</span><span class="vs">env_dict</span><span class="kw">))</span><span class="vs">; return Secret</span><span class="kw">(</span><span class="vs">dict</span><span class="kw">(</span><span class="vs">env_dict</span><span class="kw">))</span></span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a><span class="vs">class Image:</span></span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a><span class="vs">    def __init__</span><span class="kw">(</span><span class="vs">self, steps</span><span class="kw">)</span><span class="vs">: self</span><span class="dv">.</span><span class="vs">steps = steps</span></span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a><span class="vs">    @staticmethod</span></span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a><span class="vs">    def debian_slim</span><span class="kw">(</span><span class="vs">python_version=None, force_build=False</span><span class="kw">)</span><span class="vs">: return Image</span><span class="kw">(</span><span class="pp">[["debian_slim", python_version]</span><span class="vs">]</span><span class="kw">)</span></span>
+<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a><span class="vs">    @staticmethod</span></span>
+<span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a><span class="vs">    def from_registry</span><span class="kw">(</span><span class="vs">tag, add_python=None, </span><span class="op">**</span><span class="vs">kw</span><span class="kw">)</span><span class="vs">: return Image</span><span class="kw">(</span><span class="pp">[["from_registry", tag, add_python]</span><span class="vs">]</span><span class="kw">)</span></span>
+<span id="cb20-18"><a href="#cb20-18" aria-hidden="true" tabindex="-1"></a><span class="vs">    def uv_pip_install</span><span class="kw">(</span><span class="vs">self, </span><span class="op">*</span><span class="vs">packages, </span><span class="op">**</span><span class="vs">kw</span><span class="kw">)</span><span class="vs">: return Image</span><span class="kw">(</span><span class="vs">self</span><span class="dv">.</span><span class="vs">steps </span><span class="op">+</span><span class="vs"> </span><span class="pp">[["uv_pip_install", list(packages)]</span><span class="vs">]</span><span class="kw">)</span></span>
+<span id="cb20-19"><a href="#cb20-19" aria-hidden="true" tabindex="-1"></a><span class="vs">class _Upload:</span></span>
+<span id="cb20-20"><a href="#cb20-20" aria-hidden="true" tabindex="-1"></a><span class="vs">    def __init__</span><span class="kw">(</span><span class="vs">self, root</span><span class="kw">)</span><span class="vs">: self</span><span class="dv">.</span><span class="vs">root = root</span></span>
+<span id="cb20-21"><a href="#cb20-21" aria-hidden="true" tabindex="-1"></a><span class="vs">    def put_directory</span><span class="kw">(</span><span class="vs">self, local, remote</span><span class="kw">)</span><span class="vs">: shutil</span><span class="dv">.</span><span class="vs">copytree</span><span class="kw">(</span><span class="vs">local, os</span><span class="dv">.</span><span class="vs">path</span><span class="dv">.</span><span class="vs">join</span><span class="kw">(</span><span class="vs">self</span><span class="dv">.</span><span class="vs">root, remote</span><span class="dv">.</span><span class="vs">lstrip</span><span class="kw">(</span><span class="vs">"/"</span><span class="kw">))</span><span class="vs">, dirs_exist_ok=True</span><span class="kw">)</span></span>
+<span id="cb20-22"><a href="#cb20-22" aria-hidden="true" tabindex="-1"></a><span class="vs">class Volume:</span></span>
+<span id="cb20-23"><a href="#cb20-23" aria-hidden="true" tabindex="-1"></a><span class="vs">    def __init__</span><span class="kw">(</span><span class="vs">self, name</span><span class="kw">)</span><span class="vs">: self</span><span class="dv">.</span><span class="vs">name, self</span><span class="dv">.</span><span class="vs">root = name, os</span><span class="dv">.</span><span class="vs">path</span><span class="dv">.</span><span class="vs">join</span><span class="kw">(</span><span class="vs">ROOT, "volumes", name</span><span class="kw">)</span></span>
+<span id="cb20-24"><a href="#cb20-24" aria-hidden="true" tabindex="-1"></a><span class="vs">    @staticmethod</span></span>
+<span id="cb20-25"><a href="#cb20-25" aria-hidden="true" tabindex="-1"></a><span class="vs">    def from_name</span><span class="kw">(</span><span class="vs">name, create_if_missing=False, version=None, </span><span class="op">**</span><span class="vs">kw</span><span class="kw">)</span><span class="vs">:</span></span>
+<span id="cb20-26"><a href="#cb20-26" aria-hidden="true" tabindex="-1"></a><span class="vs">        v = Volume</span><span class="kw">(</span><span class="vs">name</span><span class="kw">)</span></span>
+<span id="cb20-27"><a href="#cb20-27" aria-hidden="true" tabindex="-1"></a><span class="vs">        if not os</span><span class="dv">.</span><span class="vs">path</span><span class="dv">.</span><span class="vs">isdir</span><span class="kw">(</span><span class="vs">v</span><span class="dv">.</span><span class="vs">root</span><span class="kw">)</span><span class="vs">:</span></span>
+<span id="cb20-28"><a href="#cb20-28" aria-hidden="true" tabindex="-1"></a><span class="vs">            if not create_if_missing: raise FileNotFoundError</span><span class="kw">(</span><span class="vs">f"no volume {name}"</span><span class="kw">)</span></span>
+<span id="cb20-29"><a href="#cb20-29" aria-hidden="true" tabindex="-1"></a><span class="vs">            os</span><span class="dv">.</span><span class="vs">makedirs</span><span class="kw">(</span><span class="vs">v</span><span class="dv">.</span><span class="vs">root</span><span class="kw">)</span><span class="vs">; _note</span><span class="kw">(</span><span class="vs">"volume", name, version</span><span class="kw">)</span></span>
+<span id="cb20-30"><a href="#cb20-30" aria-hidden="true" tabindex="-1"></a><span class="vs">        return v</span></span>
+<span id="cb20-31"><a href="#cb20-31" aria-hidden="true" tabindex="-1"></a><span class="vs">    @contextlib</span><span class="dv">.</span><span class="vs">contextmanager</span></span>
+<span id="cb20-32"><a href="#cb20-32" aria-hidden="true" tabindex="-1"></a><span class="vs">    def batch_upload</span><span class="kw">(</span><span class="vs">self, force=False</span><span class="kw">)</span><span class="vs">: yield _Upload</span><span class="kw">(</span><span class="vs">self</span><span class="dv">.</span><span class="vs">root</span><span class="kw">)</span></span>
+<span id="cb20-33"><a href="#cb20-33" aria-hidden="true" tabindex="-1"></a><span class="vs">    def _file</span><span class="kw">(</span><span class="vs">self, path</span><span class="kw">)</span><span class="vs">:</span></span>
+<span id="cb20-34"><a href="#cb20-34" aria-hidden="true" tabindex="-1"></a><span class="vs">        p = os</span><span class="dv">.</span><span class="vs">path</span><span class="dv">.</span><span class="vs">join</span><span class="kw">(</span><span class="vs">self</span><span class="dv">.</span><span class="vs">root, path</span><span class="dv">.</span><span class="vs">lstrip</span><span class="kw">(</span><span class="vs">"/"</span><span class="kw">))</span></span>
+<span id="cb20-35"><a href="#cb20-35" aria-hidden="true" tabindex="-1"></a><span class="vs">        if not os</span><span class="dv">.</span><span class="vs">path</span><span class="dv">.</span><span class="vs">isfile</span><span class="kw">(</span><span class="vs">p</span><span class="kw">)</span><span class="vs">: raise FileNotFoundError</span><span class="kw">(</span><span class="vs">path</span><span class="kw">)</span></span>
+<span id="cb20-36"><a href="#cb20-36" aria-hidden="true" tabindex="-1"></a><span class="vs">        return p</span></span>
+<span id="cb20-37"><a href="#cb20-37" aria-hidden="true" tabindex="-1"></a><span class="vs">    def read_file</span><span class="kw">(</span><span class="vs">self, path</span><span class="kw">)</span><span class="vs">:</span></span>
+<span id="cb20-38"><a href="#cb20-38" aria-hidden="true" tabindex="-1"></a><span class="vs">        with open</span><span class="kw">(</span><span class="vs">self</span><span class="dv">.</span><span class="vs">_file</span><span class="kw">(</span><span class="vs">path</span><span class="kw">)</span><span class="vs">, "rb"</span><span class="kw">)</span><span class="vs"> as f: yield f</span><span class="dv">.</span><span class="vs">read</span><span class="kw">()</span></span>
+<span id="cb20-39"><a href="#cb20-39" aria-hidden="true" tabindex="-1"></a><span class="vs">    def read_file_into_fileobj</span><span class="kw">(</span><span class="vs">self, path, fileobj</span><span class="kw">)</span><span class="vs">:</span></span>
+<span id="cb20-40"><a href="#cb20-40" aria-hidden="true" tabindex="-1"></a><span class="vs">        with open</span><span class="kw">(</span><span class="vs">self</span><span class="dv">.</span><span class="vs">_file</span><span class="kw">(</span><span class="vs">path</span><span class="kw">)</span><span class="vs">, "rb"</span><span class="kw">)</span><span class="vs"> as f: shutil</span><span class="dv">.</span><span class="vs">copyfileobj</span><span class="kw">(</span><span class="vs">f, fileobj</span><span class="kw">)</span></span>
+<span id="cb20-41"><a href="#cb20-41" aria-hidden="true" tabindex="-1"></a><span class="vs">class _Files:</span></span>
+<span id="cb20-42"><a href="#cb20-42" aria-hidden="true" tabindex="-1"></a><span class="vs">    def __init__</span><span class="kw">(</span><span class="vs">self, sb</span><span class="kw">)</span><span class="vs">: self</span><span class="dv">.</span><span class="vs">sb = sb</span></span>
+<span id="cb20-43"><a href="#cb20-43" aria-hidden="true" tabindex="-1"></a><span class="vs">    def read_bytes</span><span class="kw">(</span><span class="vs">self, path</span><span class="kw">)</span><span class="vs">:</span></span>
+<span id="cb20-44"><a href="#cb20-44" aria-hidden="true" tabindex="-1"></a><span class="vs">        with open</span><span class="kw">(</span><span class="vs">self</span><span class="dv">.</span><span class="vs">sb</span><span class="dv">.</span><span class="vs">local</span><span class="kw">(</span><span class="vs">path</span><span class="kw">)</span><span class="vs">, "rb"</span><span class="kw">)</span><span class="vs"> as f: return f</span><span class="dv">.</span><span class="vs">read</span><span class="kw">()</span></span>
+<span id="cb20-45"><a href="#cb20-45" aria-hidden="true" tabindex="-1"></a><span class="vs">class _Billing:</span></span>
+<span id="cb20-46"><a href="#cb20-46" aria-hidden="true" tabindex="-1"></a><span class="vs">    def summary</span><span class="kw">(</span><span class="vs">self, cycle=None</span><span class="kw">)</span><span class="vs">:</span></span>
+<span id="cb20-47"><a href="#cb20-47" aria-hidden="true" tabindex="-1"></a><span class="vs">        if "FAKE_MODAL_SPEND" not in os</span><span class="dv">.</span><span class="vs">environ: raise RuntimeError</span><span class="kw">(</span><span class="vs">"no billing data for this workspace"</span><span class="kw">)</span></span>
+<span id="cb20-48"><a href="#cb20-48" aria-hidden="true" tabindex="-1"></a><span class="vs">        import decimal, types</span></span>
+<span id="cb20-49"><a href="#cb20-49" aria-hidden="true" tabindex="-1"></a><span class="vs">        return types</span><span class="dv">.</span><span class="vs">SimpleNamespace</span><span class="kw">(</span><span class="vs">metered_cost=decimal</span><span class="dv">.</span><span class="vs">Decimal</span><span class="kw">(</span><span class="vs">os</span><span class="dv">.</span><span class="vs">environ</span><span class="pp">["FAKE_MODAL_SPEND"]</span><span class="kw">))</span></span>
+<span id="cb20-50"><a href="#cb20-50" aria-hidden="true" tabindex="-1"></a><span class="vs">class Workspace:</span></span>
+<span id="cb20-51"><a href="#cb20-51" aria-hidden="true" tabindex="-1"></a><span class="vs">    billing = _Billing</span><span class="kw">()</span></span>
+<span id="cb20-52"><a href="#cb20-52" aria-hidden="true" tabindex="-1"></a><span class="vs">    @staticmethod</span></span>
+<span id="cb20-53"><a href="#cb20-53" aria-hidden="true" tabindex="-1"></a><span class="vs">    def from_context</span><span class="kw">(</span><span class="vs">client=None</span><span class="kw">)</span><span class="vs">: return Workspace</span><span class="kw">()</span></span>
+<span id="cb20-54"><a href="#cb20-54" aria-hidden="true" tabindex="-1"></a><span class="vs">class Sandbox:</span></span>
+<span id="cb20-55"><a href="#cb20-55" aria-hidden="true" tabindex="-1"></a><span class="vs">    def __init__</span><span class="kw">(</span><span class="vs">self, sid</span><span class="kw">)</span><span class="vs">: self</span><span class="dv">.</span><span class="vs">object_id, self</span><span class="dv">.</span><span class="vs">dir, self</span><span class="dv">.</span><span class="vs">filesystem = sid, os</span><span class="dv">.</span><span class="vs">path</span><span class="dv">.</span><span class="vs">join</span><span class="kw">(</span><span class="vs">ROOT, "sandboxes", sid</span><span class="kw">)</span><span class="vs">, _Files</span><span class="kw">(</span><span class="vs">self</span><span class="kw">)</span></span>
+<span id="cb20-56"><a href="#cb20-56" aria-hidden="true" tabindex="-1"></a><span class="vs">    def local</span><span class="kw">(</span><span class="vs">self, path</span><span class="kw">)</span><span class="vs">:</span></span>
+<span id="cb20-57"><a href="#cb20-57" aria-hidden="true" tabindex="-1"></a><span class="vs">        for mount, root in json</span><span class="dv">.</span><span class="vs">load</span><span class="kw">(</span><span class="vs">open</span><span class="kw">(</span><span class="vs">os</span><span class="dv">.</span><span class="vs">path</span><span class="dv">.</span><span class="vs">join</span><span class="kw">(</span><span class="vs">self</span><span class="dv">.</span><span class="vs">dir, "mounts</span><span class="dv">.</span><span class="vs">json"</span><span class="kw">)))</span><span class="dv">.</span><span class="vs">items</span><span class="kw">()</span><span class="vs">: path = path</span><span class="dv">.</span><span class="vs">replace</span><span class="kw">(</span><span class="vs">mount, root</span><span class="kw">)</span></span>
+<span id="cb20-58"><a href="#cb20-58" aria-hidden="true" tabindex="-1"></a><span class="vs">        return path</span></span>
+<span id="cb20-59"><a href="#cb20-59" aria-hidden="true" tabindex="-1"></a><span class="vs">    @staticmethod</span></span>
+<span id="cb20-60"><a href="#cb20-60" aria-hidden="true" tabindex="-1"></a><span class="vs">    def create</span><span class="kw">(</span><span class="op">*</span><span class="vs">args, app=None, image=None, gpu=None, timeout=300, volumes={}, secrets=</span><span class="kw">()</span><span class="vs">, workdir=None, cpu=None, memory=None, tags=None, </span><span class="op">**</span><span class="vs">kw</span><span class="kw">)</span><span class="vs">:</span></span>
+<span id="cb20-61"><a href="#cb20-61" aria-hidden="true" tabindex="-1"></a><span class="vs">        os</span><span class="dv">.</span><span class="vs">makedirs</span><span class="kw">(</span><span class="vs">os</span><span class="dv">.</span><span class="vs">path</span><span class="dv">.</span><span class="vs">join</span><span class="kw">(</span><span class="vs">ROOT, "sandboxes"</span><span class="kw">)</span><span class="vs">, exist_ok=True</span><span class="kw">)</span></span>
+<span id="cb20-62"><a href="#cb20-62" aria-hidden="true" tabindex="-1"></a><span class="vs">        sb = Sandbox</span><span class="kw">(</span><span class="vs">f"sb-{len</span><span class="kw">(</span><span class="vs">os</span><span class="dv">.</span><span class="vs">listdir</span><span class="kw">(</span><span class="vs">os</span><span class="dv">.</span><span class="vs">path</span><span class="dv">.</span><span class="vs">join</span><span class="kw">(</span><span class="vs">ROOT, 'sandboxes'</span><span class="kw">)))</span><span class="vs"> </span><span class="op">+</span><span class="vs"> 1}"</span><span class="kw">)</span><span class="vs">; os</span><span class="dv">.</span><span class="vs">makedirs</span><span class="kw">(</span><span class="vs">sb</span><span class="dv">.</span><span class="vs">dir</span><span class="kw">)</span></span>
+<span id="cb20-63"><a href="#cb20-63" aria-hidden="true" tabindex="-1"></a><span class="vs">        mounts = {mount: v</span><span class="dv">.</span><span class="vs">root for mount, v in volumes</span><span class="dv">.</span><span class="vs">items</span><span class="kw">()</span><span class="vs">}</span></span>
+<span id="cb20-64"><a href="#cb20-64" aria-hidden="true" tabindex="-1"></a><span class="vs">        json</span><span class="dv">.</span><span class="vs">dump</span><span class="kw">(</span><span class="vs">mounts, open</span><span class="kw">(</span><span class="vs">os</span><span class="dv">.</span><span class="vs">path</span><span class="dv">.</span><span class="vs">join</span><span class="kw">(</span><span class="vs">sb</span><span class="dv">.</span><span class="vs">dir, "mounts</span><span class="dv">.</span><span class="vs">json"</span><span class="kw">)</span><span class="vs">, "w"</span><span class="kw">))</span></span>
+<span id="cb20-65"><a href="#cb20-65" aria-hidden="true" tabindex="-1"></a><span class="vs">        _note</span><span class="kw">(</span><span class="vs">"sandbox", sb</span><span class="dv">.</span><span class="vs">object_id, list</span><span class="kw">(</span><span class="vs">args</span><span class="kw">)</span><span class="vs">, {"gpu": gpu, "timeout": timeout, "cpu": cpu, "memory": memory, "workdir": workdir, "tags": tags,</span></span>
+<span id="cb20-66"><a href="#cb20-66" aria-hidden="true" tabindex="-1"></a><span class="vs">                                                    "image": image</span><span class="dv">.</span><span class="vs">steps if image else None, "mounts": sorted</span><span class="kw">(</span><span class="vs">mounts</span><span class="kw">)</span><span class="vs">}</span><span class="kw">)</span></span>
+<span id="cb20-67"><a href="#cb20-67" aria-hidden="true" tabindex="-1"></a><span class="vs">        job = sb</span><span class="dv">.</span><span class="vs">local</span><span class="kw">(</span><span class="vs">os</span><span class="dv">.</span><span class="vs">path</span><span class="dv">.</span><span class="vs">join</span><span class="kw">(</span><span class="vs">workdir, "job</span><span class="dv">.</span><span class="vs">json"</span><span class="kw">))</span><span class="vs">          </span><span class="co"># the job names its inputs by their paths in the sandbox: map them too</span></span>
+<span id="cb20-68"><a href="#cb20-68" aria-hidden="true" tabindex="-1"></a><span class="vs">        if os</span><span class="dv">.</span><span class="vs">path</span><span class="dv">.</span><span class="vs">exists</span><span class="kw">(</span><span class="vs">job</span><span class="kw">)</span><span class="vs">:</span></span>
+<span id="cb20-69"><a href="#cb20-69" aria-hidden="true" tabindex="-1"></a><span class="vs">            s = open</span><span class="kw">(</span><span class="vs">job</span><span class="kw">)</span><span class="dv">.</span><span class="vs">read</span><span class="kw">()</span></span>
+<span id="cb20-70"><a href="#cb20-70" aria-hidden="true" tabindex="-1"></a><span class="vs">            for mount, root in mounts</span><span class="dv">.</span><span class="vs">items</span><span class="kw">()</span><span class="vs">: s = s</span><span class="dv">.</span><span class="vs">replace</span><span class="kw">(</span><span class="vs">f'"{mount}/', f'"{root}/'</span><span class="kw">)</span></span>
+<span id="cb20-71"><a href="#cb20-71" aria-hidden="true" tabindex="-1"></a><span class="vs">            open</span><span class="kw">(</span><span class="vs">job, "w"</span><span class="kw">)</span><span class="dv">.</span><span class="vs">write</span><span class="kw">(</span><span class="vs">s</span><span class="kw">)</span></span>
+<span id="cb20-72"><a href="#cb20-72" aria-hidden="true" tabindex="-1"></a><span class="vs">        bin_ = os</span><span class="dv">.</span><span class="vs">path</span><span class="dv">.</span><span class="vs">join</span><span class="kw">(</span><span class="vs">ROOT, "bin"</span><span class="kw">)</span><span class="vs">; os</span><span class="dv">.</span><span class="vs">makedirs</span><span class="kw">(</span><span class="vs">bin_, exist_ok=True</span><span class="kw">)</span></span>
+<span id="cb20-73"><a href="#cb20-73" aria-hidden="true" tabindex="-1"></a><span class="vs">        py = os</span><span class="dv">.</span><span class="vs">path</span><span class="dv">.</span><span class="vs">join</span><span class="kw">(</span><span class="vs">bin_, "python"</span><span class="kw">)</span><span class="vs">              </span><span class="co"># this machine's Python, in its environment (a symlink would lose the venv)</span></span>
+<span id="cb20-74"><a href="#cb20-74" aria-hidden="true" tabindex="-1"></a><span class="vs">        if not os</span><span class="dv">.</span><span class="vs">path</span><span class="dv">.</span><span class="vs">exists</span><span class="kw">(</span><span class="vs">py</span><span class="kw">)</span><span class="vs">: open</span><span class="kw">(</span><span class="vs">py, "w"</span><span class="kw">)</span><span class="dv">.</span><span class="vs">write</span><span class="kw">(</span><span class="vs">f"</span><span class="co">#!/bin/sh\nexec {shlex.quote(sys.executable)} \"$@\"\n"); os.chmod(py, 0o755)</span></span>
+<span id="cb20-75"><a href="#cb20-75" aria-hidden="true" tabindex="-1"></a><span class="vs">        env = dict</span><span class="kw">(</span><span class="vs">os</span><span class="dv">.</span><span class="vs">environ, PATH=bin_ </span><span class="op">+</span><span class="vs"> os</span><span class="dv">.</span><span class="vs">pathsep </span><span class="op">+</span><span class="vs"> os</span><span class="dv">.</span><span class="vs">environ</span><span class="pp">["PATH"]</span><span class="kw">)</span></span>
+<span id="cb20-76"><a href="#cb20-76" aria-hidden="true" tabindex="-1"></a><span class="vs">        for s in secrets or </span><span class="kw">()</span><span class="vs">: env</span><span class="dv">.</span><span class="vs">update</span><span class="kw">(</span><span class="vs">s</span><span class="dv">.</span><span class="vs">env</span><span class="kw">)</span></span>
+<span id="cb20-77"><a href="#cb20-77" aria-hidden="true" tabindex="-1"></a><span class="vs">        rc = os</span><span class="dv">.</span><span class="vs">path</span><span class="dv">.</span><span class="vs">join</span><span class="kw">(</span><span class="vs">sb</span><span class="dv">.</span><span class="vs">dir, "rc"</span><span class="kw">)</span></span>
+<span id="cb20-78"><a href="#cb20-78" aria-hidden="true" tabindex="-1"></a><span class="vs">        p = subprocess</span><span class="dv">.</span><span class="vs">Popen</span><span class="kw">(</span><span class="pp">["sh", "-c", shlex.join([sb.local(a) for a in args]</span><span class="kw">)</span><span class="vs"> </span><span class="op">+</span><span class="vs"> f"; echo </span><span class="dv">$</span><span class="op">?</span><span class="vs"> &gt; {shlex</span><span class="dv">.</span><span class="vs">quote</span><span class="kw">(</span><span class="vs">rc</span><span class="kw">)</span><span class="vs">}"], env=env,</span></span>
+<span id="cb20-79"><a href="#cb20-79" aria-hidden="true" tabindex="-1"></a><span class="vs">                             cwd=sb</span><span class="dv">.</span><span class="vs">local</span><span class="kw">(</span><span class="vs">workdir</span><span class="kw">)</span><span class="vs"> if workdir else None, start_new_session=True</span><span class="kw">)</span></span>
+<span id="cb20-80"><a href="#cb20-80" aria-hidden="true" tabindex="-1"></a><span class="vs">        open</span><span class="kw">(</span><span class="vs">os</span><span class="dv">.</span><span class="vs">path</span><span class="dv">.</span><span class="vs">join</span><span class="kw">(</span><span class="vs">sb</span><span class="dv">.</span><span class="vs">dir, "pid"</span><span class="kw">)</span><span class="vs">, "w"</span><span class="kw">)</span><span class="dv">.</span><span class="vs">write</span><span class="kw">(</span><span class="vs">str</span><span class="kw">(</span><span class="vs">p</span><span class="dv">.</span><span class="vs">pid</span><span class="kw">))</span></span>
+<span id="cb20-81"><a href="#cb20-81" aria-hidden="true" tabindex="-1"></a><span class="vs">        return sb</span></span>
+<span id="cb20-82"><a href="#cb20-82" aria-hidden="true" tabindex="-1"></a><span class="vs">    @staticmethod</span></span>
+<span id="cb20-83"><a href="#cb20-83" aria-hidden="true" tabindex="-1"></a><span class="vs">    def from_id</span><span class="kw">(</span><span class="vs">sandbox_id, client=None</span><span class="kw">)</span><span class="vs">: return Sandbox</span><span class="kw">(</span><span class="vs">sandbox_id</span><span class="kw">)</span></span>
+<span id="cb20-84"><a href="#cb20-84" aria-hidden="true" tabindex="-1"></a><span class="vs">    def poll</span><span class="kw">(</span><span class="vs">self</span><span class="kw">)</span><span class="vs">:</span></span>
+<span id="cb20-85"><a href="#cb20-85" aria-hidden="true" tabindex="-1"></a><span class="vs">        f = os</span><span class="dv">.</span><span class="vs">path</span><span class="dv">.</span><span class="vs">join</span><span class="kw">(</span><span class="vs">self</span><span class="dv">.</span><span class="vs">dir, "rc"</span><span class="kw">)</span></span>
+<span id="cb20-86"><a href="#cb20-86" aria-hidden="true" tabindex="-1"></a><span class="vs">        s = open</span><span class="kw">(</span><span class="vs">f</span><span class="kw">)</span><span class="dv">.</span><span class="vs">read</span><span class="kw">()</span><span class="dv">.</span><span class="vs">strip</span><span class="kw">()</span><span class="vs"> if os</span><span class="dv">.</span><span class="vs">path</span><span class="dv">.</span><span class="vs">exists</span><span class="kw">(</span><span class="vs">f</span><span class="kw">)</span><span class="vs"> else ""</span></span>
+<span id="cb20-87"><a href="#cb20-87" aria-hidden="true" tabindex="-1"></a><span class="vs">        return int</span><span class="kw">(</span><span class="vs">s</span><span class="kw">)</span><span class="vs"> if s else None</span></span>
+<span id="cb20-88"><a href="#cb20-88" aria-hidden="true" tabindex="-1"></a><span class="vs">    def terminate</span><span class="kw">(</span><span class="vs">self, wait=False</span><span class="kw">)</span><span class="vs">:</span></span>
+<span id="cb20-89"><a href="#cb20-89" aria-hidden="true" tabindex="-1"></a><span class="vs">        if self</span><span class="dv">.</span><span class="vs">poll</span><span class="kw">()</span><span class="vs"> is None:</span></span>
+<span id="cb20-90"><a href="#cb20-90" aria-hidden="true" tabindex="-1"></a><span class="vs">            try: os</span><span class="dv">.</span><span class="vs">killpg</span><span class="kw">(</span><span class="vs">int</span><span class="kw">(</span><span class="vs">open</span><span class="kw">(</span><span class="vs">os</span><span class="dv">.</span><span class="vs">path</span><span class="dv">.</span><span class="vs">join</span><span class="kw">(</span><span class="vs">self</span><span class="dv">.</span><span class="vs">dir, "pid"</span><span class="kw">))</span><span class="dv">.</span><span class="vs">read</span><span class="kw">())</span><span class="vs">, signal</span><span class="dv">.</span><span class="vs">SIGKILL</span><span class="kw">)</span></span>
+<span id="cb20-91"><a href="#cb20-91" aria-hidden="true" tabindex="-1"></a><span class="vs">            except ProcessLookupError: pass</span></span>
+<span id="cb20-92"><a href="#cb20-92" aria-hidden="true" tabindex="-1"></a><span class="vs">            open</span><span class="kw">(</span><span class="vs">os</span><span class="dv">.</span><span class="vs">path</span><span class="dv">.</span><span class="vs">join</span><span class="kw">(</span><span class="vs">self</span><span class="dv">.</span><span class="vs">dir, "rc"</span><span class="kw">)</span><span class="vs">, "w"</span><span class="kw">)</span><span class="dv">.</span><span class="vs">write</span><span class="kw">(</span><span class="vs">"137"</span><span class="kw">)</span></span>
+<span id="cb20-93"><a href="#cb20-93" aria-hidden="true" tabindex="-1"></a><span class="vs">        _note</span><span class="kw">(</span><span class="vs">"terminate", self</span><span class="dv">.</span><span class="vs">object_id</span><span class="kw">)</span></span>
+<span id="cb20-94"><a href="#cb20-94" aria-hidden="true" tabindex="-1"></a><span class="vs">'''</span></span>
+<span id="cb20-95"><a href="#cb20-95" aria-hidden="true" tabindex="-1"></a>fake_pkg, fake_root <span class="op">=</span> Path(tempfile.mkdtemp()), Path(tempfile.mkdtemp())</span>
+<span id="cb20-96"><a href="#cb20-96" aria-hidden="true" tabindex="-1"></a>(fake_pkg <span class="op">/</span> <span class="st">"modal"</span>).mkdir()<span class="op">;</span> (fake_pkg <span class="op">/</span> <span class="st">"modal"</span> <span class="op">/</span> <span class="st">"__init__.py"</span>).write_text(FAKE)</span>
+<span id="cb20-97"><a href="#cb20-97" aria-hidden="true" tabindex="-1"></a>sys.path.insert(<span class="dv">0</span>, <span class="bu">str</span>(fake_pkg))<span class="op">;</span> sys.modules.pop(<span class="st">"modal"</span>, <span class="va">None</span>)</span>
+<span id="cb20-98"><a href="#cb20-98" aria-hidden="true" tabindex="-1"></a>os.environ <span class="op">|=</span> {<span class="st">"FAKE_MODAL_ROOT"</span>: <span class="bu">str</span>(fake_root), <span class="st">"HF_TOKEN"</span>: <span class="st">"hf_not_a_real_token"</span>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="24fc9770" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>enc <span class="op">=</span> <span class="bu">str</span>(Path(<span class="st">"fixtures/tiny-modernbert"</span>).resolve())</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>mj <span class="op">=</span> remote(script, on<span class="op">=</span><span class="st">"modal"</span>, hw<span class="op">=</span><span class="st">"t4"</span>, data<span class="op">=</span><span class="st">"fixtures/typed_decisions_tiny.jsonl"</span>, env<span class="op">=</span>{<span class="st">"ENCODER"</span>: enc}, max_hours<span class="op">=</span><span class="dv">2</span>, install<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>test_eq((mj.machine, mj.ref), (<span class="st">"T4"</span>, <span class="st">"sb-1"</span>))</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>mj.wait(every<span class="op">=</span><span class="dv">1</span>, logs<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>test_eq(mj.status, <span class="st">"complete"</span>)</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>calls <span class="op">=</span> [json.loads(l) <span class="cf">for</span> l <span class="kw">in</span> (fake_root <span class="op">/</span> <span class="st">"calls.log"</span>).read_text().splitlines()]</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>sbx <span class="op">=</span> <span class="bu">next</span>(c <span class="cf">for</span> c <span class="kw">in</span> calls <span class="cf">if</span> c[<span class="dv">0</span>] <span class="op">==</span> <span class="st">"sandbox"</span>)</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>test_eq({k: sbx[<span class="dv">3</span>][k] <span class="cf">for</span> k <span class="kw">in</span> (<span class="st">"gpu"</span>, <span class="st">"timeout"</span>, <span class="st">"cpu"</span>, <span class="st">"memory"</span>, <span class="st">"workdir"</span>, <span class="st">"mounts"</span>)},</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>        {<span class="st">"gpu"</span>: <span class="st">"T4"</span>, <span class="st">"timeout"</span>: <span class="dv">2</span> <span class="op">*</span> <span class="dv">3600</span> <span class="op">+</span> MODAL_GRACE, <span class="st">"cpu"</span>: <span class="fl">2.0</span>, <span class="st">"memory"</span>: <span class="dv">8192</span>, <span class="st">"workdir"</span>: <span class="ss">f"/jobs/</span><span class="sc">{</span>mj<span class="sc">.</span><span class="bu">id</span><span class="sc">}</span><span class="ss">"</span>, <span class="st">"mounts"</span>: [<span class="st">"/jobs"</span>]})</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>test_eq(<span class="bu">next</span>(c <span class="cf">for</span> c <span class="kw">in</span> calls <span class="cf">if</span> c[<span class="dv">0</span>] <span class="op">==</span> <span class="st">"secret"</span>)[<span class="dv">1</span>], [<span class="st">"HF_TOKEN"</span>])                         <span class="co"># the name, never the value</span></span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="st">"hf_not_a_real_token"</span> <span class="kw">not</span> <span class="kw">in</span> (fake_root <span class="op">/</span> <span class="st">"calls.log"</span>).read_text()</span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>exp <span class="op">=</span> mj.fetch()</span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>test_eq((Path(mj.outputs) <span class="op">/</span> <span class="st">"token_seen"</span>).read_text(), <span class="st">"True"</span>)                             <span class="co"># the token reached the job</span></span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> [r <span class="cf">for</span> r <span class="kw">in</span> mj.progress() <span class="cf">if</span> r[<span class="st">"event"</span>] <span class="op">==</span> <span class="st">"log"</span>]</span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a>rec <span class="op">=</span> json.loads(Path(<span class="st">"fixtures/typed_decisions_tiny.jsonl"</span>).read_text().splitlines()[<span class="dv">0</span>])</span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a>test_eq(<span class="bu">set</span>(Decider.load(exp, device<span class="op">=</span><span class="st">"cpu"</span>).predict(rec[<span class="st">"state"</span>], rec[<span class="st">"questions"</span>])), <span class="bu">set</span>(rec[<span class="st">"questions"</span>]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>job.stop()</code> ends a sandbox at once (Modal kills it), and the job is <code>stopped</code>:</p>
+<div id="b5df7183" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>sleepy <span class="op">=</span> Path(tempfile.mkdtemp()) <span class="op">/</span> <span class="st">"sleepy.py"</span><span class="op">;</span> sleepy.write_text(<span class="st">"import time; time.sleep(120)</span><span class="ch">\n</span><span class="st">"</span>)</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>sj <span class="op">=</span> remote(sleepy, on<span class="op">=</span><span class="st">"modal"</span>, hw<span class="op">=</span><span class="st">"cpu"</span>, install<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>sj.stop()</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>test_eq((sj.status, json.loads((fake_root <span class="op">/</span> <span class="st">"calls.log"</span>).read_text().splitlines()[<span class="op">-</span><span class="dv">1</span>])), (<span class="st">"stopped"</span>, [<span class="st">"terminate"</span>, sj.ref]))</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>jobs(backend<span class="op">=</span><span class="st">"modal"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>/Users/sebastiangonzalezaseretto/computer-science/sysonelib/sysone/cloud.py:550: UserWarning: no max_hours: this modal job stops after 2 h (remote(max_hours=...) or Modal(max_hours=...) changes it)
+  warnings.warn(f"no max_hours: this {b.name} job stops after {max_hours:g} h (remote(max_hours=...) or {type(b).__name__}(max_hours=...) changes it)")</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<tbody>
+<tr class="odd">
+<th style="text-align: left;" data-quarto-table-cell-role="th">job</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">backend</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">hardware</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">entry</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">status</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">elapsed</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">step</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">loss</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">last</th>
+</tr>
+<tr class="even">
+<td style="text-align: left;">modal-20261029-171130-ec6c</td>
+<td style="text-align: left;">modal</td>
+<td style="text-align: left;">T4</td>
+<td style="text-align: left;">train.py</td>
+<td style="text-align: left;">complete</td>
+<td style="text-align: left;">0.3 min</td>
+<td style="text-align: left;">2/2</td>
+<td style="text-align: left;">0.9952</td>
+<td style="text-align: left;">0 s left · MPS 0.00 GB</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">modal-20261029-171148-0303</td>
+<td style="text-align: left;">modal</td>
+<td style="text-align: left;">cpu</td>
+<td style="text-align: left;">sleepy.py</td>
+<td style="text-align: left;">stopped</td>
+<td style="text-align: left;">0.0 min</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>A job with no <code>max_hours</code> gets two hours, and says so. With a budget, a job that could pass it is refused before anything reaches Modal, and when Modal gives no usage figure the job goes ahead with a warning:</p>
+<div id="3fcf1da9" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> warnings.catch_warnings(record<span class="op">=</span><span class="va">True</span>) <span class="im">as</span> w:</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>    warnings.simplefilter(<span class="st">"always"</span>)</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>    dj <span class="op">=</span> remote(sleepy, on<span class="op">=</span><span class="st">"modal"</span>, hw<span class="op">=</span><span class="st">"cpu"</span>, install<span class="op">=</span><span class="va">False</span>, dry_run<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>test_eq((json.loads((Path(dj.folder) <span class="op">/</span> <span class="st">"job.json"</span>).read_text())[<span class="st">"max_seconds"</span>], <span class="bu">any</span>(<span class="st">"stops after 2 h"</span> <span class="kw">in</span> <span class="bu">str</span>(x.message) <span class="cf">for</span> x <span class="kw">in</span> w)), (<span class="dv">7200</span>, <span class="va">True</span>))</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>n_sb <span class="op">=</span> <span class="bu">len</span>(<span class="bu">list</span>((fake_root <span class="op">/</span> <span class="st">"sandboxes"</span>).iterdir()))</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>os.environ[<span class="st">"FAKE_MODAL_SPEND"</span>] <span class="op">=</span> <span class="st">"29.50"</span></span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>test_fail(<span class="kw">lambda</span>: remote(sleepy, on<span class="op">=</span><span class="st">"modal"</span>, hw<span class="op">=</span><span class="st">"t4"</span>, max_hours<span class="op">=</span><span class="dv">1</span>, install<span class="op">=</span><span class="va">False</span>, budget<span class="op">=</span><span class="dv">30</span>), contains<span class="op">=</span><span class="st">"past the budget of $30"</span>)</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>test_eq(<span class="bu">len</span>(<span class="bu">list</span>((fake_root <span class="op">/</span> <span class="st">"sandboxes"</span>).iterdir())), n_sb)                          <span class="co"># nothing started</span></span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a><span class="kw">del</span> os.environ[<span class="st">"FAKE_MODAL_SPEND"</span>]</span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> warnings.catch_warnings(record<span class="op">=</span><span class="va">True</span>) <span class="im">as</span> w:</span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>    warnings.simplefilter(<span class="st">"always"</span>)</span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a>    bj <span class="op">=</span> remote(sleepy, on<span class="op">=</span><span class="st">"modal"</span>, hw<span class="op">=</span><span class="st">"t4"</span>, max_hours<span class="op">=</span><span class="dv">1</span>, install<span class="op">=</span><span class="va">False</span>, budget<span class="op">=</span><span class="dv">30</span>)</span>
+<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a>test_eq(<span class="bu">any</span>(<span class="st">"not checked here"</span> <span class="kw">in</span> <span class="bu">str</span>(x.message) <span class="cf">for</span> x <span class="kw">in</span> w), <span class="va">True</span>)</span>
+<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a>bj.stop()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<pre><code>Job(id='modal-20261029-171148-b363', backend='modal', machine='T4', entry='sleepy.py', options={'app': 'sysone', 'volume': 'sysone-jobs', 'python': '3.12', 'image': None, 'cpu': 2.0, 'memory_gb': 8.0, 'secrets': ['HF_TOKEN'], 'max_hours': 2.0, 'budget': 30}, hardware='T4', ref='sb-3', folder='/var/folders/ym/y7_gxdb90s312g8bz06h3qqm0000gn/T/tmpmgqmc9n_/modal/modal-20261029-171148-b363', status='stopped', submitted=1793304708.765038, ended=1793304708.7661629, push=None, url=None, outputs=None, last=None, offset=0, parent=None)</code></pre>
+</div>
+</div>
+</section>
+<section id="sessions" class="level2">
+<h2 class="anchored" data-anchor-id="sessions">Sessions</h2>
+<p>A sandbox lives at most a day, and a training that needs longer runs over several jobs (see <a href="./cloud.html#sessions">sessions</a>): with <code>max_hours</code>, training stops <code>wrap_up_minutes</code> before the limit with a checkpoint, and the job ends <code>paused</code>. <code>job.resume()</code> starts a new sandbox that reads the old job’s checkpoint where it was written, on the volume (<code>modal:sysone-jobs/&lt;old job&gt;/outputs/checkpoint</code>), with the feature cache beside it, which the runner keeps on the volume too. Nothing passes through this machine, and it works the same after a preemption, since the checkpoint on the volume does not depend on the sandbox having ended well. A job can also push its checkpoints to the Hub (<code>checkpoints="hf:..."</code>), which a job on another backend can resume from.</p>
+<p>On the stand-in, a head trained on cached vectors, made to pause two seconds into its fit, then resumed in a second sandbox:</p>
+<div id="fd98c361" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>slow <span class="op">=</span> Path(tempfile.mkdtemp()) <span class="op">/</span> <span class="st">"slow_train.py"</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>slow.write_text(<span class="st">"""import os, time, torch</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="st">from transformers import TrainerCallback</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a><span class="st">from sysone.data import TypedDecisions</span></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a><span class="st">from sysone.learner import decision_learner</span></span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a><span class="st">from sysone.cloud import job_input, job_output</span></span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a><span class="st">class Slow(TrainerCallback):</span></span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a><span class="st">    def on_step_end(self, *a, **k): time.sleep(float(os.environ.get("STEP_SECONDS", "0.25")))</span></span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a><span class="st">torch.manual_seed(0)</span></span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a><span class="st">data = TypedDecisions.from_json(job_input("data"), valid=0.25, calib=0.2)</span></span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a><span class="st">learn = decision_learner(data, os.environ["ENCODER"], train="head", cache="masks", logging_steps=1, disable_tqdm=True, callbacks=[Slow()])</span></span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a><span class="st">if os.environ.get("PAUSE_AFTER"): learn.stop_at(time.time() + float(os.environ["PAUSE_AFTER"]), wrap_up=0)</span></span>
+<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a><span class="st">learn.fit_one_cycle(3, lr=1e-3)</span></span>
+<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a><span class="st">learn.export(job_output())</span></span>
+<span id="cb26-15"><a href="#cb26-15" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span>
+<span id="cb26-16"><a href="#cb26-16" aria-hidden="true" tabindex="-1"></a>m1 <span class="op">=</span> remote(slow, on<span class="op">=</span><span class="st">"modal"</span>, hw<span class="op">=</span><span class="st">"cpu"</span>, data<span class="op">=</span><span class="st">"fixtures/typed_decisions_tiny.jsonl"</span>, env<span class="op">=</span>{<span class="st">"ENCODER"</span>: enc, <span class="st">"PAUSE_AFTER"</span>: <span class="st">"2"</span>}, install<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb26-17"><a href="#cb26-17" aria-hidden="true" tabindex="-1"></a>m1.wait(every<span class="op">=</span><span class="dv">1</span>, logs<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb26-18"><a href="#cb26-18" aria-hidden="true" tabindex="-1"></a>test_eq(m1.status, <span class="st">"paused"</span>)</span>
+<span id="cb26-19"><a href="#cb26-19" aria-hidden="true" tabindex="-1"></a>m2 <span class="op">=</span> m1.resume(env<span class="op">=</span>{<span class="st">"ENCODER"</span>: enc})</span>
+<span id="cb26-20"><a href="#cb26-20" aria-hidden="true" tabindex="-1"></a>test_eq(json.loads((Path(m2.folder) <span class="op">/</span> <span class="st">"job.json"</span>).read_text())[<span class="st">"env"</span>][<span class="st">"SYSONE_RESUME"</span>], <span class="ss">f"/jobs/</span><span class="sc">{</span>m1<span class="sc">.</span><span class="bu">id</span><span class="sc">}</span><span class="ss">/outputs/checkpoint"</span>)</span>
+<span id="cb26-21"><a href="#cb26-21" aria-hidden="true" tabindex="-1"></a>m2.wait(every<span class="op">=</span><span class="dv">1</span>, logs<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb26-22"><a href="#cb26-22" aria-hidden="true" tabindex="-1"></a>test_eq((m2.status, m2.parent), (<span class="st">"complete"</span>, m1.<span class="bu">id</span>))</span>
+<span id="cb26-23"><a href="#cb26-23" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> <span class="bu">next</span>(r <span class="cf">for</span> r <span class="kw">in</span> m2.progress() <span class="cf">if</span> r[<span class="st">"event"</span>] <span class="op">==</span> <span class="st">"resume"</span>)</span>
+<span id="cb26-24"><a href="#cb26-24" aria-hidden="true" tabindex="-1"></a>test_eq(r[<span class="st">"cache"</span>], <span class="va">True</span>)</span>
+<span id="cb26-25"><a href="#cb26-25" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(describe(r))</span>
+<span id="cb26-26"><a href="#cb26-26" aria-hidden="true" tabindex="-1"></a>test_eq(<span class="bu">set</span>(Decider.load(m2.fetch(), device<span class="op">=</span><span class="st">"cpu"</span>).predict(rec[<span class="st">"state"</span>], rec[<span class="st">"questions"</span>])), <span class="bu">set</span>(rec[<span class="st">"questions"</span>]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>resuming fit 1 at step 5/24, with the feature cache</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>/Users/sebastiangonzalezaseretto/computer-science/sysonelib/sysone/cloud.py:550: UserWarning: no max_hours: this modal job stops after 2 h (remote(max_hours=...) or Modal(max_hours=...) changes it)
+  warnings.warn(f"no max_hours: this {b.name} job stops after {max_hours:g} h (remote(max_hours=...) or {type(b).__name__}(max_hours=...) changes it)")</code></pre>
+</div>
+</div>
+<div id="277f775b" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>sys.path.remove(<span class="bu">str</span>(fake_pkg))<span class="op">;</span> sys.modules.pop(<span class="st">"modal"</span>, <span class="va">None</span>)</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="kw">del</span> os.environ[<span class="st">"FAKE_MODAL_ROOT"</span>], os.environ[<span class="st">"HF_TOKEN"</span>]          <span class="co"># the real cells below use your Modal and Hub logins</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="on-real-modal" class="level2">
+<h2 class="anchored" data-anchor-id="on-real-modal">On real Modal</h2>
+<p>These cells need the Modal client and a sign-in (<code>modal setup</code>); they are flagged <code>modal</code>, so the tests skip them unless run with <code>--flags modal</code>. The tiny training runs on a CPU sandbox, which the free credit covers; the first job also builds the image, which takes a few minutes once. Then a training that pauses in one sandbox and resumes in a second, which reads the first one’s checkpoint on the volume:</p>
+<div id="7efb4c8d" class="cell" data-modal="true">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>real <span class="op">=</span> remote(script, on<span class="op">=</span><span class="st">"modal"</span>, hw<span class="op">=</span><span class="st">"cpu"</span>, data<span class="op">=</span><span class="st">"fixtures/typed_decisions_tiny.jsonl"</span>, env<span class="op">=</span>{<span class="st">"ENCODER"</span>: <span class="st">"answerdotai/ModernBERT-base"</span>}, max_hours<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>real.wait(every<span class="op">=</span><span class="dv">20</span>)</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>test_eq(real.status, <span class="st">"complete"</span>)</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>Decider.load(real.fetch(), device<span class="op">=</span><span class="st">"cpu"</span>).predict(rec[<span class="st">"state"</span>], rec[<span class="st">"questions"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="36526fee" class="cell" data-modal="true">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>rm1 <span class="op">=</span> remote(slow, on<span class="op">=</span><span class="st">"modal"</span>, hw<span class="op">=</span><span class="st">"cpu"</span>, data<span class="op">=</span><span class="st">"fixtures/typed_decisions_tiny.jsonl"</span>, env<span class="op">=</span>{<span class="st">"ENCODER"</span>: <span class="st">"answerdotai/ModernBERT-base"</span>, <span class="st">"PAUSE_AFTER"</span>: <span class="st">"60"</span>, <span class="st">"STEP_SECONDS"</span>: <span class="st">"2"</span>})</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>rm1.wait(every<span class="op">=</span><span class="dv">20</span>)</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>test_eq(rm1.status, <span class="st">"paused"</span>)</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>rm2 <span class="op">=</span> rm1.resume(env<span class="op">=</span>{<span class="st">"ENCODER"</span>: <span class="st">"answerdotai/ModernBERT-base"</span>, <span class="st">"STEP_SECONDS"</span>: <span class="st">"2"</span>})</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>rm2.wait(every<span class="op">=</span><span class="dv">20</span>)</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>test_eq(rm2.status, <span class="st">"complete"</span>)</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>[describe(r) <span class="cf">for</span> r <span class="kw">in</span> rm2.progress() <span class="cf">if</span> r[<span class="st">"event"</span>] <span class="kw">in</span> (<span class="st">"resume"</span>, <span class="st">"checkpoint"</span>)][:<span class="dv">3</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/sgaseretto\.github\.io\/sysonelib");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/sgaseretto/sysonelib/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>

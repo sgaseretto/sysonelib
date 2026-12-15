@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="One GLiNER2 adapter taught by two teachers: decisions from a model fine-tuned to make them, extraction from the model it was fine-tuned from. Weight differences, an adapter started from them, the teachers’ answers cached once, rows formatted exactly as each teacher read them, a trainer that pauses and resumes, and the scores that say whether both skills survived.">
+
+<title>GLiNER distillation – sysone</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-33b3658179e723f1cbdfda98a857a1dd.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="styles.css">
+<meta property="og:title" content="GLiNER distillation – sysone">
+<meta property="og:description" content="One GLiNER2 adapter taught by two teachers: decisions from a model fine-tuned to make them, extraction from the model it was fine-tuned from. Weight differences, an adapter started from them, the teachers’ answers cached once, rows formatted exactly as each teacher read them, a trainer that pauses and resumes, and the scores that say whether both skills survived.">
+<meta property="og:site_name" content="sysone">
+<meta name="twitter:title" content="GLiNER distillation – sysone">
+<meta name="twitter:description" content="One GLiNER2 adapter taught by two teachers: decisions from a model fine-tuned to make them, extraction from the model it was fine-tuned from. Weight differences, an adapter started from them, the teachers’ answers cached once, rows formatted exactly as each teacher read them, a trainer that pauses and resumes, and the scores that say whether both skills survived.">
+<meta name="twitter:card" content="summary">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">sysone</span>
+    </a>
+  </div>
+        <div class="quarto-navbar-tools tools-end">
+</div>
+          <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./gliner_distill.html">GLiNER distillation</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">sysone</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./core.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">core</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./template.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">template</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">data</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">models</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./losses.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">losses</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./metrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">metrics</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./learner.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">learner</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./record.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">record</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./checkpoint.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">checkpoint</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">inference</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./backends.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">backends</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./cache.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">cache</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./datasets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">datasets</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./evaluate.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">evaluate</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./interpret.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">interpret</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./text.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">text</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./zeroshot.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">zeroshot</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./neomme.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">multimodal</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./screens.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">screens</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./protein.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">protein</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./modernvbert.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">modernvbert</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./mdlm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">mdlm</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./d1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">d1</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./strands.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">strands-decider</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./gliner_encoder.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">GLiNER encoder</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./gliner_backend.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">GLiNER backend</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./gliner_distill.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">GLiNER distillation</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./gliner_multitask.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">GLiNER multitask</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./market_data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Market data</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./cloud.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">cloud</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./hub.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">hub</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./auth.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">auth</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./track.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">track</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./colab.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">colab</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./kaggle.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">kaggle</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./modal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">modal</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./xla.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">xla</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./aws.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">aws</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./deploy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">deploy</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./cli.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">cli</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./figures.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">figures</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">tutorials</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tutorials/neomme_images.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">NeoMME on images: digits and hot dogs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tutorials/modernvbert_images.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ModernVBERT on images: digits and hot dogs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tutorials/neomme_vs_modernvbert.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">NeoMME and ModernVBERT, side by side</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tutorials/protein_decisions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ProtST as a decision model: zero-shot, then a head</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tutorials/gliner_decide.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">GLiNER2.5-Decide under the sysone head</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tutorials/web_text.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Web pages as text</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tutorials/web_screens.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Web pages as screenshots</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tutorials/interpretation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Interpreting decisions: text, images and proteins</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tutorials/reshaping_datasets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reshaping datasets: one label, many questions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tutorials/game_logs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Decisions from game logs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tutorials/mdlm_browser.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A diffusion model as a browser agent</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tutorials/system_one_multi.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">System-One Multi: one GLiNER2 model for decisions, entities and relations</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#two-checkpoints-one-architecture" id="toc-two-checkpoints-one-architecture" class="nav-link active" data-scroll-target="#two-checkpoints-one-architecture">Two checkpoints, one architecture</a></li>
+  <li><a href="#an-adapter-that-starts-at-the-tuned-model" id="toc-an-adapter-that-starts-at-the-tuned-model" class="nav-link" data-scroll-target="#an-adapter-that-starts-at-the-tuned-model">An adapter that starts at the tuned model</a></li>
+  <li><a href="#what-the-teachers-are-asked" id="toc-what-the-teachers-are-asked" class="nav-link" data-scroll-target="#what-the-teachers-are-asked">What the teachers are asked</a></li>
+  <li><a href="#training-rows-read-as-the-teacher-read-them" id="toc-training-rows-read-as-the-teacher-read-them" class="nav-link" data-scroll-target="#training-rows-read-as-the-teacher-read-them">Training rows, read as the teacher read them</a></li>
+  <li><a href="#the-trainer" id="toc-the-trainer" class="nav-link" data-scroll-target="#the-trainer">The trainer</a></li>
+  <li><a href="#scores" id="toc-scores" class="nav-link" data-scroll-target="#scores">Scores</a></li>
+  <li><a href="#the-export-and-its-card" id="toc-the-export-and-its-card" class="nav-link" data-scroll-target="#the-export-and-its-card">The export and its card</a></li>
+  <li><a href="#rows-from-public-datasets" id="toc-rows-from-public-datasets" class="nav-link" data-scroll-target="#rows-from-public-datasets">Rows from public datasets</a>
+  <ul class="collapse">
+  <li><a href="#web-text-with-questions-of-its-own" id="toc-web-text-with-questions-of-its-own" class="nav-link" data-scroll-target="#web-text-with-questions-of-its-own">Web text, with questions of its own</a></li>
+  <li><a href="#keeping-evaluation-text-out-of-training" id="toc-keeping-evaluation-text-out-of-training" class="nav-link" data-scroll-target="#keeping-evaluation-text-out-of-training">Keeping evaluation text out of training</a></li>
+  </ul></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/sgaseretto/sysonelib/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div><div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="gliner_distill.html.md"><i class="bi bi-file-code"></i>Markdown</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">GLiNER distillation</h1>
+</div>
+
+<div>
+  <div class="description">
+    One GLiNER2 adapter taught by two teachers: decisions from a model fine-tuned to make them, extraction from the model it was fine-tuned from. Weight differences, an adapter started from them, the teachers’ answers cached once, rows formatted exactly as each teacher read them, a trainer that pauses and resumes, and the scores that say whether both skills survived.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<!-- WARNING: THIS FILE WAS AUTOGENERATED! DO NOT EDIT! -->
+<p><a href="https://huggingface.co/fastino/GLiNER2.5-multi-Decide">GLiNER2.5-multi-Decide</a> is <a href="https://huggingface.co/fastino/gliner2.5-multi-v1">gliner2.5-multi-v1</a> fine-tuned to make decisions: classify a text against labels it reads in the same row. The fine-tuning made it better at that and changed every weight of the encoder, which the extraction heads (entities, relations, JSON records) read too. The aim here is one model with both skills, as an adapter over the base: it should decide like the Decide model and extract like the base.</p>
+<p>Two teachers do that without any gold labels. Each row of training text comes with a question, and the teacher that is good at the question answers it once:</p>
+<ul>
+<li><strong>Decision rows</strong> go to the Decide model. Its answer is a logit for every label, and the student learns those logits, not only the winning label, so it keeps the teacher’s confidence.</li>
+<li><strong>Extraction rows</strong> go to the base. Its answer is the entities, relations and record fields it finds, and the student learns to find the same ones.</li>
+</ul>
+<p>The extraction heads stay frozen: they are the base’s, and the student’s job is to keep feeding them what they expect while its classifier learns to decide. The <a href="./tutorials/system_one_multi.html">tutorial</a> runs the whole recipe; this notebook builds its pieces and tests them on two tiny models in <code>fixtures/tiny-gliner2</code>, a base and a “tuned” copy changed the way the Decide model differs from its base.</p>
+<p>The pieces need sysone’s <code>gliner</code> extra (<code>pip install "sysone[gliner]"</code>).</p>
+<section id="two-checkpoints-one-architecture" class="level2">
+<h2 class="anchored" data-anchor-id="two-checkpoints-one-architecture">Two checkpoints, one architecture</h2>
+<p>A GLiNER2 checkpoint is a folder: <code>config.json</code>, <code>encoder_config/</code>, the tokenizer, and every weight in <code>model.safetensors</code>. <a href="https://sgaseretto.github.io/sysonelib/gliner_distill.html#read_state"><code>read_state</code></a> reads the weights without building the model, which is all a comparison needs.</p>
+<div id="380ac994" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.701867+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.704356+00:00&quot;,&quot;total&quot;:0.002490635000015118}}" data-execution_count="4">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L52" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="load_extractor" class="level3">
+<h3 class="anchored" data-anchor-id="load_extractor">load_extractor</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> load_extractor(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    src, state:<span class="bu">dict</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, device<span class="op">=</span><span class="va">None</span>, revision:<span class="bu">str</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>A GLiNER2 model in eval mode from a folder or the Hub, with <code>state</code>’s weights in place of its own when given</em></p>
+</section>
+</div>
+<div id="f7570b04" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.704417+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.706277+00:00&quot;,&quot;total&quot;:0.0018622679999964475}}" data-execution_count="5">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L47" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="read_state" class="level3">
+<h3 class="anchored" data-anchor-id="read_state">read_state</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> read_state(</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    src, revision:<span class="bu">str</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">dict</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>A GLiNER2 checkpoint’s weights, as CPU tensors, without building the model</em></p>
+</section>
+</div>
+<div id="21572f8d" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.706332+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.708166+00:00&quot;,&quot;total&quot;:0.0018357570000091528}}" data-execution_count="6">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L41" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="hub_revision" class="level3">
+<h3 class="anchored" data-anchor-id="hub_revision">hub_revision</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> hub_revision(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    src</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">str</span> <span class="op">|</span> <span class="va">None</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>The commit a Hub model id resolves to now, or None for a local folder</em></p>
+</section>
+</div>
+<div id="c593e59a" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.708218+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.710098+00:00&quot;,&quot;total&quot;:0.0018816470000047048}}" data-execution_count="7">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L34" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="checkpoint_dir" class="level3">
+<h3 class="anchored" data-anchor-id="checkpoint_dir">checkpoint_dir</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> checkpoint_dir(</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    src, revision:<span class="bu">str</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span>pathlib.Path:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>A GLiNER2 checkpoint’s folder: <code>src</code> itself, or its Hub snapshot at <code>revision</code> (downloaded once)</em></p>
+</section>
+</div>
+<p><a href="https://sgaseretto.github.io/sysonelib/gliner_distill.html#weight_delta"><code>weight_delta</code></a> compares two checkpoints weight by weight. For each it gives the part of the model it belongs to, how far it moved (the norm of the change over the norm of the weight), the share of its numbers that changed at all, and, when every number of it was multiplied by the same factor, that factor: a weight that was only shrunk had no gradient, just weight decay. <a href="https://sgaseretto.github.io/sysonelib/gliner_distill.html#delta_summary"><code>delta_summary</code></a> adds the weights up by part.</p>
+<div id="16c5b57e" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.711940+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.714107+00:00&quot;,&quot;total&quot;:0.0021685340000203723}}" data-execution_count="9">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L88" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="delta_summary" class="level3">
+<h3 class="anchored" data-anchor-id="delta_summary">delta_summary</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> delta_summary(</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    rows:<span class="bu">list</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">list</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>The change per part: weights, numbers, ‖Δ‖/‖W‖ over the part, the share of numbers changed, and the factor when every weight of the part was only rescaled by it</em></p>
+</section>
+</div>
+<div id="c5632f0e" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.714156+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.716259+00:00&quot;,&quot;total&quot;:0.002104806999994935}}" data-execution_count="10">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L77" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="weight_delta" class="level3">
+<h3 class="anchored" data-anchor-id="weight_delta">weight_delta</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> weight_delta(</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    base:<span class="bu">dict</span>, tuned:<span class="bu">dict</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">list</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Per weight: its part, shape, ‖Δ‖/‖W‖, the share of numbers changed, and the factor when the change only rescaled it</em></p>
+</section>
+</div>
+<div id="3cae91bf" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.716309+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.718134+00:00&quot;,&quot;total&quot;:0.0018263330000252154}}" data-execution_count="11">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L62" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="tensor_part" class="level3">
+<h3 class="anchored" data-anchor-id="tensor_part">tensor_part</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> tensor_part(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    name:<span class="bu">str</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">str</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>The part of a GLiNER2 boundary model a weight belongs to: a task head, or one of four kinds of encoder weight</em></p>
+</section>
+</div>
+<p>The tiny pair differs as the real one does: every encoder weight moved, the classifier was retrained, the record and relation heads were multiplied by 0.964, and the boundary head (spans) was left alone.</p>
+<div id="31856f41" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>base_state, tuned_state <span class="op">=</span> read_state(FIX <span class="op">/</span> <span class="st">"base"</span>), read_state(FIX <span class="op">/</span> <span class="st">"tuned"</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>summary <span class="op">=</span> {r[<span class="st">"part"</span>]: r <span class="cf">for</span> r <span class="kw">in</span> delta_summary(weight_delta(base_state, tuned_state))}</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>{p: (<span class="bu">round</span>(r[<span class="st">"rel"</span>], <span class="dv">4</span>), <span class="bu">round</span>(r[<span class="st">"changed"</span>], <span class="dv">3</span>), r[<span class="st">"scale"</span>] <span class="kw">and</span> <span class="bu">round</span>(r[<span class="st">"scale"</span>], <span class="dv">3</span>)) <span class="cf">for</span> p, r <span class="kw">in</span> summary.items()}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<pre><code>{'boundary_head': (0.0, 0.0, None),
+ 'classifier': (0.2635, 1.0, None),
+ 'encoder norms': (0.0103, 1.0, None),
+ 'encoder embeddings': (0.0085, 1.0, None),
+ 'encoder biases': (0.0079, 1.0, None),
+ 'encoder linears': (0.0506, 1.0, None),
+ 'record_decoder': (0.036, 1.0, 0.964),
+ 'relation_scorer': (0.036, 1.0, 0.964)}</code></pre>
+</div>
+</div>
+<p>Two models need no training at all. <a href="https://sgaseretto.github.io/sysonelib/gliner_distill.html#restore_heads"><code>restore_heads</code></a> puts the base’s heads back into the tuned model, which costs nothing when those heads were only shrunk. <a href="https://sgaseretto.github.io/sysonelib/gliner_distill.html#blend"><code>blend</code></a> moves the encoder part of the way from the base to the tuned model, takes the classifier from the tuned model and every other head from the base: at <code>lam=0</code> it extracts as the base does, at <code>lam=1</code> it decides as the tuned model does, and between the two it trades one for the other.</p>
+<div id="12f365a8" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.719147+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.721157+00:00&quot;,&quot;total&quot;:0.002011544999987791}}" data-execution_count="13">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L105" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="blend" class="level3">
+<h3 class="anchored" data-anchor-id="blend">blend</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> blend(</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    base:<span class="bu">dict</span>, tuned:<span class="bu">dict</span>, lam:<span class="bu">float</span>, tuned_heads:<span class="bu">tuple</span><span class="op">=</span>(<span class="st">'classifier'</span>,)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">dict</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>The encoder <code>lam</code> of the way from <code>base</code> to <code>tuned</code>, the <code>tuned_heads</code> from <code>tuned</code>, every other head from <code>base</code></em></p>
+</section>
+</div>
+<div id="c358ac3d" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.721204+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.723057+00:00&quot;,&quot;total&quot;:0.0018549060000054851}}" data-execution_count="14">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L101" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="restore_heads" class="level3">
+<h3 class="anchored" data-anchor-id="restore_heads">restore_heads</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> restore_heads(</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    tuned:<span class="bu">dict</span>, base:<span class="bu">dict</span>, heads:<span class="bu">tuple</span><span class="op">=</span>(<span class="st">'relation_scorer'</span>, <span class="st">'record_decoder'</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">dict</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em><code>tuned</code>’s weights with the named heads put back to <code>base</code>’s</em></p>
+</section>
+</div>
+</section>
+<section id="an-adapter-that-starts-at-the-tuned-model" class="level2">
+<h2 class="anchored" data-anchor-id="an-adapter-that-starts-at-the-tuned-model">An adapter that starts at the tuned model</h2>
+<p>A LoRA adapter adds <code>B·A·(alpha/r)</code> to a linear layer’s weight, with <code>A</code> of <code>r</code> rows. The best rank-<code>r</code> approximation of a weight’s change <code>ΔW</code> is its truncated SVD, <code>U·S·Vᵀ</code> cut to the <code>r</code> largest singular values, so an adapter can start as close to the tuned model as its rank allows: <code>B = U·√S</code> and <code>A = √S·Vᵀ</code>, both divided by <code>√(alpha/r)</code>. <a href="https://sgaseretto.github.io/sysonelib/gliner_distill.html#svd_lora"><code>svd_lora</code></a> returns the two factors and the share of <code>‖ΔW‖²</code> they keep.</p>
+<div id="1b3fd1f7" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.724058+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.726335+00:00&quot;,&quot;total&quot;:0.0022791529999892646}}" data-execution_count="16">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L115" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="svd_lora" class="level3">
+<h3 class="anchored" data-anchor-id="svd_lora">svd_lora</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> svd_lora(</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    delta:torch.Tensor, r:<span class="bu">int</span>, scaling:<span class="bu">float</span><span class="op">=</span><span class="fl">1.0</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">tuple</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>LoRA factors A (r × in) and B (out × r) whose B·A·scaling is the best rank-r approximation of <code>delta</code>, and the share of ‖delta‖² it keeps</em></p>
+</section>
+</div>
+<p><a href="https://sgaseretto.github.io/sysonelib/gliner_distill.html#svd_adapter"><code>svd_adapter</code></a> builds the whole adapter with <a href="https://huggingface.co/docs/peft">PEFT</a>, on the base model:</p>
+<ul>
+<li>every encoder linear (the attention’s query, key, value and output, and the feed-forward pair, as GLiNER2’s own <code>encoder</code> LoRA target picks them) gets LoRA factors from the SVD of its change;</li>
+<li>with <code>biases=True</code>, those linears’ biases are set to the tuned model’s and saved with the adapter (PEFT’s <code>bias="lora_only"</code>);</li>
+<li>the small modules are carried whole (<code>modules_to_save</code>): the classifier, every LayerNorm of the encoder, and its relative-position embeddings, all copied from the tuned model;</li>
+<li>with <code>embeddings_rank</code>, the word embeddings’ change gets a LoRA of that rank too; without it they stay the base’s.</li>
+</ul>
+<p>Nothing of the extraction heads is in the adapter: switched on, it changes what they read, never the heads themselves. The base’s biases are changed in place, so <code>disable_adapter()</code> does not restore them; to compare with the base, load the base again. The report gives, per linear, the share of its change the rank keeps.</p>
+<div id="0cd10afd" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.728507+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.731502+00:00&quot;,&quot;total&quot;:0.0029972070000212625}}" data-execution_count="18">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L144" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="svd_adapter" class="level3">
+<h3 class="anchored" data-anchor-id="svd_adapter">svd_adapter</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> svd_adapter(</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    model, base:<span class="bu">dict</span>, tuned:<span class="bu">dict</span>, r:<span class="bu">int</span><span class="op">=</span><span class="dv">64</span>, alpha:<span class="bu">float</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, biases:<span class="bu">bool</span><span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    embeddings_rank:<span class="bu">int</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">tuple</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>A PEFT adapter on <code>model</code> (loaded with <code>base</code>’s weights) that starts as close to <code>tuned</code> as rank <code>r</code> allows; returns it and a report</em></p>
+</section>
+</div>
+<div id="257947a6" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.731554+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.733379+00:00&quot;,&quot;total&quot;:0.0018268540000008215}}" data-execution_count="19">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L135" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="full_modules" class="level3">
+<h3 class="anchored" data-anchor-id="full_modules">full_modules</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> full_modules(</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    model</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">list</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>The modules an adapter carries whole: the classifier, every LayerNorm of the encoder, and its relative-position embeddings</em></p>
+</section>
+</div>
+<div id="21c027e9" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.733425+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.735268+00:00&quot;,&quot;total&quot;:0.001844970999997031}}" data-execution_count="20">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L130" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="lora_targets" class="level3">
+<h3 class="anchored" data-anchor-id="lora_targets">lora_targets</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> lora_targets(</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    model</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">list</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>The encoder’s linear layers, by name, as GLiNER2’s <code>encoder</code> LoRA target resolves them</em></p>
+</section>
+</div>
+</section>
+<section id="what-the-teachers-are-asked" class="level2">
+<h2 class="anchored" data-anchor-id="what-the-teachers-are-asked">What the teachers are asked</h2>
+<p>A <em>row</em> is a text and what to ask about it, written as plain data so it can be stored, split and labelled once:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>{<span class="st">"id"</span>: <span class="st">"web/0"</span>, <span class="st">"kind"</span>: <span class="st">"extraction"</span>, <span class="st">"source"</span>: <span class="st">"web"</span>, <span class="st">"lang"</span>: <span class="st">"es"</span>, <span class="st">"text"</span>: <span class="st">"…"</span>,</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a> <span class="st">"ask"</span>: {<span class="st">"entities"</span>: [<span class="st">"person"</span>, <span class="st">"company"</span>], <span class="st">"relations"</span>: [<span class="st">"works for"</span>], <span class="st">"structures"</span>: {<span class="st">"product"</span>: [<span class="st">"name"</span>, <span class="st">"price"</span>]},</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>         <span class="st">"classifications"</span>: [{<span class="st">"task"</span>: <span class="st">"urgency"</span>, <span class="st">"labels"</span>: [<span class="st">"0"</span>, <span class="st">"1"</span>, <span class="st">"2"</span>], <span class="st">"prompt"</span>: <span class="st">"How urgent is this?"</span>}]}}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><a href="https://sgaseretto.github.io/sysonelib/gliner_distill.html#ask_schema"><code>ask_schema</code></a> turns the ask into GLiNER2’s own <code>Schema</code>, built the way GLiNER2’s builder builds it. The teacher reads that schema, and the training row the student reads later is built from the same schema with the teacher’s answers filled in, so the two rows are the same tokens.</p>
+<div id="8cd34ad5" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.736437+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.738972+00:00&quot;,&quot;total&quot;:0.00253648500000736}}" data-execution_count="22">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L174" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="ask_schema" class="level3">
+<h3 class="anchored" data-anchor-id="ask_schema">ask_schema</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> ask_schema(</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    ask:<span class="bu">dict</span>, thresholds:<span class="bu">dict</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>The GLiNER2 <code>Schema</code> a row’s ask builds: record structures, entity types, relation types, then decisions; a dict instead of a list gives each its description (a record field: its description, or its <code>field</code> options); <code>thresholds</code> ({‘entities’: .., ‘relations’: .., ‘structures’: ..}) sets each kind’s own</em></p>
+</section>
+</div>
+<p><a href="https://sgaseretto.github.io/sysonelib/gliner_distill.html#teacher_answers"><code>teacher_answers</code></a> runs a model over rows and keeps what it says, in a compact form: the entities, relations and record fields it finds (each with its confidence), and every decision’s logits.</p>
+<ul>
+<li><strong>Extraction</strong> goes through GLiNER2’s <code>batch_extract</code>, as anyone using the model would, at the model’s default threshold.</li>
+<li><strong>Decisions</strong> need the raw logits, which <code>batch_extract</code> turns into probabilities and drops. <a href="https://sgaseretto.github.io/sysonelib/gliner_distill.html#decision_logits"><code>decision_logits</code></a> reads them where GLiNER2’s own classification loss does: it batches the rows with GLiNER2’s inference preprocessing, encodes them (<code>_encode_core</code>), and runs the classifier on each label’s marker. Those are the numbers the student’s loss is computed from, on the same tokens.</li>
+</ul>
+<p>Both sort the rows by length and batch them under a token budget (<code>max_tokens</code>, counted roughly by <a href="https://sgaseretto.github.io/sysonelib/gliner_distill.html#row_length"><code>row_length</code></a>), so each batch holds texts of similar size and a batch of long texts is a small one.</p>
+<div id="b817f1ac" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.743079+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.745512+00:00&quot;,&quot;total&quot;:0.002434789999995246}}" data-execution_count="24">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L266" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="teacher_answers" class="level3">
+<h3 class="anchored" data-anchor-id="teacher_answers">teacher_answers</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> teacher_answers(</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    model, rows:<span class="bu">list</span>, batch_size:<span class="bu">int</span><span class="op">=</span><span class="dv">8</span>, threshold:<span class="bu">float</span><span class="op">=</span><span class="fl">0.5</span>, max_tokens:<span class="bu">int</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="dv">8192</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">list</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>What <code>model</code> answers to each row’s ask: entities, relations and record fields with confidences (batch_extract), and each decision’s logits</em></p>
+</section>
+</div>
+<div id="427f884a" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.745562+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.747903+00:00&quot;,&quot;total&quot;:0.002343091000000186}}" data-execution_count="25">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L251" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="compact_answers" class="level3">
+<h3 class="anchored" data-anchor-id="compact_answers">compact_answers</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> compact_answers(</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    ask:<span class="bu">dict</span>, res:<span class="bu">dict</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">dict</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>A batch_extract result, cut to what training needs: {entities, relations, structures}</em></p>
+</section>
+</div>
+<div id="cf458bd3" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.747953+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.750508+00:00&quot;,&quot;total&quot;:0.002556845999976076}}" data-execution_count="26">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L232" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="decision_logits" class="level3">
+<h3 class="anchored" data-anchor-id="decision_logits">decision_logits</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> decision_logits(</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>    model, rows:<span class="bu">list</span>, batch_size:<span class="bu">int</span><span class="op">=</span><span class="dv">8</span>, max_tokens:<span class="bu">int</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="dv">8192</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">list</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Each row’s decisions as raw logits, {task: {label: logit}}: the classifier on GLiNER2’s encoding of the row, as its classification loss reads it</em></p>
+</section>
+</div>
+<div id="56ff3219" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.750555+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.752662+00:00&quot;,&quot;total&quot;:0.0021090330000106405}}" data-execution_count="27">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L218" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="length_batches" class="level3">
+<h3 class="anchored" data-anchor-id="length_batches">length_batches</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> length_batches(</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>    lengths:<span class="bu">list</span>, bs:<span class="bu">int</span>, max_tokens:<span class="bu">int</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">list</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Indices sorted by length, cut into batches of up to <code>bs</code> items and <code>max_tokens</code> padded tokens</em></p>
+</section>
+</div>
+<div id="40b1a6bd" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.752709+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.754488+00:00&quot;,&quot;total&quot;:0.0017805530000032377}}" data-execution_count="28">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L214" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="row_length" class="level3">
+<h3 class="anchored" data-anchor-id="row_length">row_length</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> row_length(</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>    row:<span class="bu">dict</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">int</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>A row’s rough length in tokens, its text and what it asks</em></p>
+</section>
+</div>
+<div id="e6c321ee" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> [{<span class="st">"id"</span>: <span class="st">"r0"</span>, <span class="st">"kind"</span>: <span class="st">"mixed"</span>, <span class="st">"source"</span>: <span class="st">"test"</span>, <span class="st">"text"</span>: <span class="st">"John works at Google and the iPhone costs 999 dollars"</span>,</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>         <span class="st">"ask"</span>: {<span class="st">"entities"</span>: [<span class="st">"person"</span>, <span class="st">"company"</span>, <span class="st">"city"</span>], <span class="st">"relations"</span>: [<span class="st">"works for"</span>, <span class="st">"born in"</span>], <span class="st">"structures"</span>: {<span class="st">"product"</span>: [<span class="st">"name"</span>, <span class="st">"price"</span>]},</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"classifications"</span>: [{<span class="st">"task"</span>: <span class="st">"sentiment"</span>, <span class="st">"labels"</span>: [<span class="st">"positive"</span>, <span class="st">"negative"</span>], <span class="st">"prompt"</span>: <span class="st">"How does it sound?"</span>}]}},</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>        {<span class="st">"id"</span>: <span class="st">"r1"</span>, <span class="st">"kind"</span>: <span class="st">"decision"</span>, <span class="st">"source"</span>: <span class="st">"test"</span>, <span class="st">"text"</span>: <span class="st">"my card was charged twice"</span>,</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>         <span class="st">"ask"</span>: {<span class="st">"classifications"</span>: [{<span class="st">"task"</span>: <span class="st">"intent"</span>, <span class="st">"labels"</span>: [<span class="st">"billing"</span>, <span class="st">"shipping"</span>]}]}}]</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>base_model <span class="op">=</span> load_extractor(FIX <span class="op">/</span> <span class="st">"base"</span>)</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>answers <span class="op">=</span> teacher_answers(base_model, rows, threshold<span class="op">=</span><span class="fl">0.2</span>)</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>answers[<span class="dv">0</span>][<span class="st">"entities"</span>], answers[<span class="dv">0</span>][<span class="st">"logits"</span>], answers[<span class="dv">1</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<pre><code>({'person': [['John', 0.3524],
+   ['works', 0.3172],
+   ['.', 0.2751],
+   ['iPhone', 0.2733],
+   ['the', 0.2682],
+   ['999', 0.2188]],
+  'company': [['John', 0.3524],
+   ['works', 0.3172],
+   ['.', 0.2752],
+   ['iPhone', 0.2733],
+   ['the', 0.2682],
+   ['999', 0.2188]],
+  'city': [['John', 0.3524],
+   ['works', 0.3172],
+   ['.', 0.2752],
+   ['iPhone', 0.2733],
+   ['the', 0.2682],
+   ['999', 0.2188]]},
+ {'sentiment': {'positive': -0.1279, 'negative': -0.1279}},
+ {'logits': {'intent': {'billing': -0.1286, 'shipping': -0.1287}}})</code></pre>
+</div>
+</div>
+<p>At full rank the adapter is the tuned model exactly, everywhere but the word embeddings. Here the tiny encoder’s linears are 32 or 64 wide, so rank 32 is full rank for every one of them, and with the embeddings’ change at full rank too, the adapted base gives the tuned model’s classifier logits (read with <a href="https://sgaseretto.github.io/sysonelib/gliner_distill.html#decision_logits"><code>decision_logits</code></a>):</p>
+<div id="143e5283" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> logits_of(model, text, labels):</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> decision_logits(model, [{<span class="st">"text"</span>: text, <span class="st">"ask"</span>: {<span class="st">"classifications"</span>: [{<span class="st">"task"</span>: <span class="st">"label"</span>, <span class="st">"labels"</span>: labels}]}}])[<span class="dv">0</span>][<span class="st">"label"</span>]</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>text, labels <span class="op">=</span> <span class="st">"the invoice was charged twice and nobody answers"</span>, [<span class="st">"billing"</span>, <span class="st">"shipping"</span>, <span class="st">"other"</span>]</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>tuned_logits <span class="op">=</span> logits_of(load_extractor(FIX <span class="op">/</span> <span class="st">"tuned"</span>), text, labels)</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>full, report <span class="op">=</span> svd_adapter(load_extractor(FIX <span class="op">/</span> <span class="st">"base"</span>), base_state, tuned_state, r<span class="op">=</span><span class="dv">32</span>, embeddings_rank<span class="op">=</span><span class="dv">32</span>)</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>({l: <span class="bu">round</span>(v, <span class="dv">4</span>) <span class="cf">for</span> l, v <span class="kw">in</span> tuned_logits.items()})</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>({l: <span class="bu">round</span>(v, <span class="dv">4</span>) <span class="cf">for</span> l, v <span class="kw">in</span> logits_of(full, text, labels).items()}, <span class="st">"· kept:"</span>, <span class="bu">round</span>(<span class="bu">min</span>(x[<span class="st">"kept"</span>] <span class="cf">for</span> x <span class="kw">in</span> report), <span class="dv">6</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>{'billing': -0.3258, 'shipping': -0.3259, 'other': -0.3259}
+{'billing': -0.3258, 'shipping': -0.3259, 'other': -0.3259} · kept: 1.0</code></pre>
+</div>
+</div>
+<p>At rank 2 the adapter keeps only part of each change, and the logits move away from the tuned model’s. That gap is what training closes.</p>
+</section>
+<section id="training-rows-read-as-the-teacher-read-them" class="level2">
+<h2 class="anchored" data-anchor-id="training-rows-read-as-the-teacher-read-them">Training rows, read as the teacher read them</h2>
+<p><a href="https://sgaseretto.github.io/sysonelib/gliner_distill.html#training_example"><code>training_example</code></a> writes a row and its teacher’s answers as a GLiNER2 training record. What the teacher found becomes the target; a type it found nothing for stays in the row as a negative. A record structure with no instance keeps its fields empty, which GLiNER2 reads as “none here”. GLiNER2 has no way to write a relation type with no pair, so the example lists those types in <code>absent_relations</code> and the collator below marks them. Each decision keeps the teacher’s logits beside its winning label.</p>
+<div id="6648f59b" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.756720+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.759809+00:00&quot;,&quot;total&quot;:0.003091350999994802}}" data-execution_count="30">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L284" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="training_example" class="level3">
+<h3 class="anchored" data-anchor-id="training_example">training_example</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> training_example(</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>    row:<span class="bu">dict</span>, answers:<span class="bu">dict</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, threshold:<span class="bu">float</span><span class="op">=</span><span class="fl">0.5</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">dict</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>A GLiNER2 training record from a row’s ask and its teacher’s answers (<code>row['teacher']</code> by default), negatives kept, decisions’ logits beside their labels</em></p>
+</section>
+</div>
+<p>The collator batches training records through GLiNER2’s own preprocessing, in its inference mode: the training mode shuffles labels and fields, swaps synthetic names in and drops some at random, all of which would show the student rows the teacher never saw. It builds the gold targets the same way GLiNER2’s evaluation does, then makes two changes before the boundary targets are computed: an absent relation’s group gets zero instances, and a decision’s target for each label becomes the teacher’s probability, <code>sigmoid(logit / T)</code>, in place of 1 or 0.</p>
+<p>GLiNER2’s classifier scores each label with a sigmoid and trains it with binary cross-entropy, so the soft target fits its own loss: the loss is lowest when the student’s logit equals the teacher’s. At inference, a single-label task’s softmax over those logits then gives the teacher’s distribution too.</p>
+<div id="93dce794" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.761235+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.763197+00:00&quot;,&quot;total&quot;:0.0019643330000178594}}" data-execution_count="32">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L316" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="distillcollator" class="level3">
+<h3 class="anchored" data-anchor-id="distillcollator">DistillCollator</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> DistillCollator(</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>    processor, temperature:<span class="bu">float</span><span class="op">=</span><span class="fl">1.0</span>, max_len:<span class="bu">int</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, max_gold_per_query:<span class="bu">int</span><span class="op">=</span><span class="dv">64</span></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>GLiNER2 batches formatted as at inference, with gold targets, absent relations as negatives and decisions’ targets softened to sigmoid(logit / T)</em></p>
+</section>
+</div>
+<p>The check that matters: the training batch holds the very tokens the teacher read, and when the student <em>is</em> the teacher (without dropout), the decision loss has nothing to learn: its gradient on the logits is zero.</p>
+<div id="f61bc34f" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>examples <span class="op">=</span> [training_example(r, a, threshold<span class="op">=</span><span class="fl">0.2</span>) <span class="cf">for</span> r, a <span class="kw">in</span> <span class="bu">zip</span>(rows, answers)]</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>proc <span class="op">=</span> base_model.processor</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>collate <span class="op">=</span> DistillCollator(proc)</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>batch <span class="op">=</span> collate(examples)</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>seen <span class="op">=</span> proc.collate_fn_inference([(r[<span class="st">"text"</span>], ask_schema(r[<span class="st">"ask"</span>]).build()) <span class="cf">for</span> r <span class="kw">in</span> rows], architecture<span class="op">=</span><span class="st">"boundary"</span>)</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"the same tokens as the teacher read:"</span>, batch.input_ids.tolist() <span class="op">==</span> seen.input_ids.tolist())</span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(examples[<span class="dv">0</span>][<span class="st">"output"</span>][<span class="st">"classifications"</span>][<span class="dv">0</span>][<span class="st">"true_label"</span>], batch.structure_labels[<span class="dv">0</span>][<span class="op">-</span><span class="dv">1</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>the same tokens as the teacher read: True
+['positive'] [0.468068517160876, 0.468068517160876]</code></pre>
+</div>
+</div>
+</section>
+<section id="the-trainer" class="level2">
+<h2 class="anchored" data-anchor-id="the-trainer">The trainer</h2>
+<p><a href="https://sgaseretto.github.io/sysonelib/gliner_distill.html#distilllearner"><code>DistillLearner</code></a> trains an adapter on training records. It is a plain loop, kept small so that every step does exactly one thing:</p>
+<ul>
+<li><strong>Batches.</strong> Each epoch shuffles the records with the seed plus the epoch number, cuts them into groups of 50 batches, and sorts each group by length, so a batch holds texts of similar size and wastes little padding. A batch holds up to <code>bs</code> records and, with <code>max_tokens</code>, no more than that many tokens once padded (an estimate: a character of Chinese, Japanese or Korean counts as a token, four of any other script as one), so a batch of long records is a smaller one: DeBERTa’s attention grows with the square of the length, and sixteen rows of a thousand tokens do not fit where sixteen of a hundred do. The order depends only on the seed and the epoch, which is what lets a resumed run see the batches it had not seen yet.</li>
+<li><strong>Loss.</strong> GLiNER2’s own forward pass gives the classification loss (the decisions) and the rest (spans, counts, records, relations). The step minimises <code>weights["decision"]·decision + weights["extraction"]·extraction</code>.</li>
+<li><strong>Parameters.</strong> Only the adapter trains: the LoRA factors at <code>lr</code>, the modules carried whole and the biases at <code>full_lr</code> (a tenth of <code>lr</code> by default). There is no weight decay, which would shrink the carried classifier and norms whether or not they had a gradient. Gradients are clipped at 1.</li>
+<li><strong>Boundary head settings.</strong> GLiNER2’s trainer anneals three of the boundary head’s training settings; the head is frozen here, so they stay at the values the base model’s training ended with: gold injection at 0.25, the consistency loss at full weight, the soft-IoU term off.</li>
+<li><strong>Precision.</strong> bf16 autocast on a GPU that supports it, float32 otherwise. GLiNER2’s trainer refuses float16 for this architecture by default too.</li>
+</ul>
+<div id="93b93c9d" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.764650+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.766913+00:00&quot;,&quot;total&quot;:0.0022649619999981496}}" data-execution_count="34">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L349" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="epoch_batches" class="level3">
+<h3 class="anchored" data-anchor-id="epoch_batches">epoch_batches</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> epoch_batches(</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>    examples:<span class="bu">list</span>, bs:<span class="bu">int</span>, seed:<span class="bu">int</span>, epoch:<span class="bu">int</span>, group:<span class="bu">int</span><span class="op">=</span><span class="dv">50</span>, max_tokens:<span class="bu">int</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, lengths:<span class="bu">list</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">list</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>One epoch’s batches of indices: shuffled by seed and epoch, sorted by length (<code>lengths</code>, or measured) within groups of <a href="https://sgaseretto.github.io/sysonelib/market_data.html#group"><code>group</code></a> batches, up to <code>bs</code> records and <code>max_tokens</code> padded tokens each, the batches shuffled again</em></p>
+</section>
+</div>
+<div id="a2ffac1f" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.766961+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.768943+00:00&quot;,&quot;total&quot;:0.0019827710000015486}}" data-execution_count="35">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L342" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="example_length" class="level3">
+<h3 class="anchored" data-anchor-id="example_length">example_length</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> example_length(</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>    e:<span class="bu">dict</span></span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">int</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>A training record’s rough length in tokens: its text and what it asks, not the answers</em></p>
+</section>
+</div>
+<p>A run saves a checkpoint every <code>every</code> minutes, at each epoch’s end, and when it stops early: <code>wrap_up</code> minutes before a deadline, or on SIGTERM (what a cloud sends before it stops a machine). The checkpoint holds the trainable weights, the optimizer, the random states and the place in the epoch; it is written the way <a href="./checkpoint.html">sysone’s checkpoints</a> are, in <code>learner-1/</code> with a <code>sysone_state.json</code>, so a <a href="./cloud.html">job</a> that stops early ends as <em>paused</em>, and <code>job.resume()</code> continues it. In a job, <code>from_env()</code> reads all of it from the environment the runner sets.</p>
+<div id="69f3e68b" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.771028+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.773872+00:00&quot;,&quot;total&quot;:0.002846588000011252}}" data-execution_count="37">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L362" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="distilllearner" class="level3">
+<h3 class="anchored" data-anchor-id="distilllearner">DistillLearner</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> DistillLearner(</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>    model, train:<span class="bu">list</span>, valid:<span class="bu">list</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, bs:<span class="bu">int</span><span class="op">=</span><span class="dv">16</span>, lr:<span class="bu">float</span><span class="op">=</span><span class="fl">0.0002</span>, full_lr:<span class="bu">float</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>    weights:<span class="bu">dict</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, temperature:<span class="bu">float</span><span class="op">=</span><span class="fl">1.0</span>, max_len:<span class="bu">int</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, max_tokens:<span class="bu">int</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="dv">4096</span>,</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>    warmup:<span class="bu">float</span><span class="op">=</span><span class="fl">0.06</span>, seed:<span class="bu">int</span><span class="op">=</span><span class="dv">0</span>, precision:<span class="bu">str</span><span class="op">=</span><span class="st">'auto'</span>, workers:<span class="bu">int</span><span class="op">=</span><span class="dv">0</span>, log_every:<span class="bu">int</span><span class="op">=</span><span class="dv">25</span>, verbose:<span class="bu">bool</span><span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>    device<span class="op">=</span><span class="va">None</span></span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Train an adapter on training records: decisions softened to one teacher’s logits, extraction from the other’s findings, the extraction heads frozen</em></p>
+</section>
+</div>
+<p><code>fit</code> trains, <code>validate</code> gives the mean losses on the validation records (the model in eval mode), and every logged step goes to <code>learn.log</code>. A step’s losses come from <code>_parts</code>, by name, and <code>_combine</code> weighs them into the one it minimises, so a subclass can split the loss differently.</p>
+<div id="3cc3fce6" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.778376+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.781837+00:00&quot;,&quot;total&quot;:0.00346277600002054}}" data-execution_count="40">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L464" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="distilllearner.fit" class="level3">
+<h3 class="anchored" data-anchor-id="distilllearner.fit">DistillLearner.fit</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> fit(</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>    epochs:<span class="bu">int</span><span class="op">=</span><span class="dv">2</span></span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">list</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Train for <code>epochs</code> epochs (continuing a checkpoint when one is set to resume); returns the log</em></p>
+</section>
+</div>
+<div id="a76de990" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.781891+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.783946+00:00&quot;,&quot;total&quot;:0.0020558020000009947}}" data-execution_count="41">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L452" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="distilllearner.validate" class="level3">
+<h3 class="anchored" data-anchor-id="distilllearner.validate">DistillLearner.validate</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> validate()<span class="op">-&gt;</span><span class="bu">dict</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Mean losses by name over the validation records, the model in eval mode</em></p>
+</section>
+</div>
+<p>A short run on the tiny pair: rows the two tiny teachers answered, an adapter started at rank 2, four epochs. The tiny teacher’s labels are close to a coin toss, so the decision loss is near its floor (the targets’ own entropy) from the start; what training changes is how far the student’s logits are from the teacher’s, and the extraction loss:</p>
+<div id="5acadf35" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>tuned_model <span class="op">=</span> load_extractor(FIX <span class="op">/</span> <span class="st">"tuned"</span>)</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>texts <span class="op">=</span> [<span class="st">"John works at Google in London"</span>, <span class="st">"Mary sold her car to Peter for 300 dollars"</span>, <span class="st">"the invoice was charged twice"</span>,</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>         <span class="st">"Acme Corp opened an office in Paris last year"</span>, <span class="st">"my parcel never arrived and I want a refund"</span>, <span class="st">"Lisa joined IBM as an engineer"</span>]</span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>dec_rows <span class="op">=</span> [{<span class="st">"id"</span>: <span class="ss">f"d</span><span class="sc">{</span>i<span class="sc">}</span><span class="ss">"</span>, <span class="st">"kind"</span>: <span class="st">"decision"</span>, <span class="st">"source"</span>: <span class="st">"test"</span>, <span class="st">"text"</span>: t,</span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>             <span class="st">"ask"</span>: {<span class="st">"classifications"</span>: [{<span class="st">"task"</span>: <span class="st">"intent"</span>, <span class="st">"labels"</span>: [<span class="st">"billing"</span>, <span class="st">"shipping"</span>, <span class="st">"work"</span>, <span class="st">"sales"</span>]}]}} <span class="cf">for</span> i, t <span class="kw">in</span> <span class="bu">enumerate</span>(texts)]</span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>ext_rows <span class="op">=</span> [{<span class="st">"id"</span>: <span class="ss">f"x</span><span class="sc">{</span>i<span class="sc">}</span><span class="ss">"</span>, <span class="st">"kind"</span>: <span class="st">"extraction"</span>, <span class="st">"source"</span>: <span class="st">"test"</span>, <span class="st">"text"</span>: t,</span>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a>             <span class="st">"ask"</span>: {<span class="st">"entities"</span>: [<span class="st">"person"</span>, <span class="st">"company"</span>, <span class="st">"city"</span>], <span class="st">"relations"</span>: [<span class="st">"works for"</span>]}} <span class="cf">for</span> i, t <span class="kw">in</span> <span class="bu">enumerate</span>(texts)]</span>
+<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a>dec_answers <span class="op">=</span> teacher_answers(tuned_model, dec_rows)</span>
+<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a>train_ex <span class="op">=</span> [training_example(r, a, threshold<span class="op">=</span><span class="fl">0.2</span>) <span class="cf">for</span> r, a <span class="kw">in</span> <span class="bu">zip</span>(dec_rows, dec_answers)] <span class="op">+</span> <span class="op">\</span></span>
+<span id="cb36-10"><a href="#cb36-10" aria-hidden="true" tabindex="-1"></a>           [training_example(r, a, threshold<span class="op">=</span><span class="fl">0.2</span>) <span class="cf">for</span> r, a <span class="kw">in</span> <span class="bu">zip</span>(ext_rows, teacher_answers(base_model, ext_rows, threshold<span class="op">=</span><span class="fl">0.2</span>))]</span>
+<span id="cb36-11"><a href="#cb36-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> logit_gap(model):</span>
+<span id="cb36-12"><a href="#cb36-12" aria-hidden="true" tabindex="-1"></a>    <span class="co">"The mean distance between the model's decision logits and the teacher's"</span></span>
+<span id="cb36-13"><a href="#cb36-13" aria-hidden="true" tabindex="-1"></a>    got <span class="op">=</span> decision_logits(model, dec_rows)</span>
+<span id="cb36-14"><a href="#cb36-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.mean([<span class="bu">abs</span>(g[t][l] <span class="op">-</span> a[<span class="st">"logits"</span>][t][l]) <span class="cf">for</span> g, a <span class="kw">in</span> <span class="bu">zip</span>(got, dec_answers) <span class="cf">for</span> t <span class="kw">in</span> a[<span class="st">"logits"</span>] <span class="cf">for</span> l <span class="kw">in</span> a[<span class="st">"logits"</span>][t]]))</span>
+<span id="cb36-15"><a href="#cb36-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> tiny_learner(<span class="op">**</span>kw):</span>
+<span id="cb36-16"><a href="#cb36-16" aria-hidden="true" tabindex="-1"></a>    torch.manual_seed(<span class="dv">0</span>)</span>
+<span id="cb36-17"><a href="#cb36-17" aria-hidden="true" tabindex="-1"></a>    m, _ <span class="op">=</span> svd_adapter(load_extractor(FIX <span class="op">/</span> <span class="st">"base"</span>), base_state, tuned_state, r<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb36-18"><a href="#cb36-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> DistillLearner(m, train_ex, train_ex[::<span class="dv">3</span>], bs<span class="op">=</span><span class="dv">4</span>, lr<span class="op">=</span><span class="fl">5e-3</span>, log_every<span class="op">=</span><span class="dv">1</span>, verbose<span class="op">=</span><span class="va">False</span>, <span class="op">**</span>kw)</span>
+<span id="cb36-19"><a href="#cb36-19" aria-hidden="true" tabindex="-1"></a>learn <span class="op">=</span> tiny_learner()</span>
+<span id="cb36-20"><a href="#cb36-20" aria-hidden="true" tabindex="-1"></a>gap_before <span class="op">=</span> logit_gap(learn.model)</span>
+<span id="cb36-21"><a href="#cb36-21" aria-hidden="true" tabindex="-1"></a>log <span class="op">=</span> learn.fit(<span class="dv">4</span>)</span>
+<span id="cb36-22"><a href="#cb36-22" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"distance to the teacher's logits: </span><span class="sc">{</span>gap_before<span class="sc">:.4f}</span><span class="ss"> → </span><span class="sc">{</span>logit_gap(learn.model)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb36-23"><a href="#cb36-23" aria-hidden="true" tabindex="-1"></a>[(x[<span class="st">"step"</span>], x.get(<span class="st">"valid_decision"</span>), x.get(<span class="st">"valid_extraction"</span>)) <span class="cf">for</span> x <span class="kw">in</span> log <span class="cf">if</span> <span class="st">"valid_decision"</span> <span class="kw">in</span> x]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>distance to the teacher's logits: 0.0634 → 0.0134</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<pre><code>[(3, 0.68, 2.7855), (6, 0.68, 2.7731), (9, 0.68, 2.7668), (12, 0.68, 2.7655)]</code></pre>
+</div>
+</div>
+<p>A paused run continues where it stopped and ends with the weights an uninterrupted run gets. Here the deadline falls inside the second epoch:</p>
+<div id="33bd72e0" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>ck <span class="op">=</span> Path(tempfile.mkdtemp()) <span class="op">/</span> <span class="st">"learner-1"</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>whole <span class="op">=</span> tiny_learner()<span class="op">;</span> whole.fit(<span class="dv">2</span>)</span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>first <span class="op">=</span> tiny_learner().checkpoints(ck, every<span class="op">=</span><span class="va">None</span>)</span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>steps <span class="op">=</span> {<span class="st">"n"</span>: <span class="dv">0</span>}</span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>orig <span class="op">=</span> first._losses</span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> counting(batch):</span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> first.model.training:                                   <span class="co"># training steps, not validation</span></span>
+<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>        steps[<span class="st">"n"</span>] <span class="op">+=</span> <span class="dv">1</span></span>
+<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> steps[<span class="st">"n"</span>] <span class="op">==</span> <span class="dv">5</span>: first._stop <span class="op">=</span> <span class="st">"sigterm"</span>          <span class="co"># as if the machine were being stopped</span></span>
+<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> orig(batch)</span>
+<span id="cb39-11"><a href="#cb39-11" aria-hidden="true" tabindex="-1"></a>first._losses <span class="op">=</span> counting</span>
+<span id="cb39-12"><a href="#cb39-12" aria-hidden="true" tabindex="-1"></a>test_fail(<span class="kw">lambda</span>: first.fit(<span class="dv">2</span>), contains<span class="op">=</span><span class="st">"paused (sigterm) at step 5/6"</span>)</span>
+<span id="cb39-13"><a href="#cb39-13" aria-hidden="true" tabindex="-1"></a>state <span class="op">=</span> json.loads((ck <span class="op">/</span> <span class="st">"sysone_state.json"</span>).read_text())</span>
+<span id="cb39-14"><a href="#cb39-14" aria-hidden="true" tabindex="-1"></a>second <span class="op">=</span> tiny_learner().resume_from(ck)<span class="op">;</span> second.fit(<span class="dv">2</span>)</span>
+<span id="cb39-15"><a href="#cb39-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(state[<span class="st">"paused"</span>], state[<span class="st">"reason"</span>], state[<span class="st">"step"</span>], <span class="st">"→"</span>, second.state[<span class="st">"step"</span>])</span>
+<span id="cb39-16"><a href="#cb39-16" aria-hidden="true" tabindex="-1"></a>same <span class="op">=</span> <span class="bu">all</span>(torch.allclose(a, b, atol<span class="op">=</span><span class="fl">1e-5</span>) <span class="cf">for</span> (_, a), (_, b) <span class="kw">in</span> <span class="bu">zip</span>(whole.trainable(), second.trainable()))</span>
+<span id="cb39-17"><a href="#cb39-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"resumed weights equal the uninterrupted run's:"</span>, same)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>True sigterm 5 → 6
+resumed weights equal the uninterrupted run's: True</code></pre>
+</div>
+</div>
+</section>
+<section id="scores" class="level2">
+<h2 class="anchored" data-anchor-id="scores">Scores</h2>
+<p>A candidate model is scored on rows by asking it what the teachers were asked (<a href="https://sgaseretto.github.io/sysonelib/gliner_distill.html#teacher_answers"><code>teacher_answers</code></a> again) and comparing:</p>
+<ul>
+<li>with <strong>gold</strong> labels, where a row has them: decision accuracy, its calibration (ECE: how far the confidence is from the accuracy, over 10 bins), and entity F1, a predicted entity counting as right when its type and text (case and spacing aside) match a gold one;</li>
+<li>with a <strong>reference</strong>, the teacher’s own answers on held-out rows: how often the top label agrees, the mean total-variation distance between the two label distributions (0 when they are equal, 1 when they share nothing), and F1 against the reference’s entities, relation triples and record fields.</li>
+</ul>
+<div id="eb107816" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.789403+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.791497+00:00&quot;,&quot;total&quot;:0.0020949119999897903}}" data-execution_count="44">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L603" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="suite_scores" class="level3">
+<h3 class="anchored" data-anchor-id="suite_scores">suite_scores</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> suite_scores(</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>    pred:<span class="bu">list</span>, rows:<span class="bu">list</span>, ref:<span class="bu">list</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, by:<span class="bu">str</span><span class="op">=</span><span class="st">'suite'</span></span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">dict</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em><a href="https://sgaseretto.github.io/sysonelib/gliner_distill.html#scores"><code>scores</code></a> per suite (the rows’ <code>by</code> field)</em></p>
+</section>
+</div>
+<div id="7d45a2e0" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.791545+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.794718+00:00&quot;,&quot;total&quot;:0.0031744679999974323}}" data-execution_count="45">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L576" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="scores-1" class="level3">
+<h3 class="anchored" data-anchor-id="scores-1">scores</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb42"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> scores(</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>    pred:<span class="bu">list</span>, rows:<span class="bu">list</span>, ref:<span class="bu">list</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span></span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">dict</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Decision accuracy, ECE and entity F1 against the rows’ gold; top-label agreement, total-variation distance and entity, relation and record F1 against <code>ref</code></em></p>
+</section>
+</div>
+<div id="96c40d12" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.794785+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.796781+00:00&quot;,&quot;total&quot;:0.0019983949999868855}}" data-execution_count="46">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L569" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="ece" class="level3">
+<h3 class="anchored" data-anchor-id="ece">ece</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb43"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> ece(</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>    conf, right, bins:<span class="bu">int</span><span class="op">=</span><span class="dv">10</span></span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">float</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Expected calibration error: the gap between confidence and accuracy, averaged over <code>bins</code> equal-width confidence bins</em></p>
+</section>
+</div>
+<div id="1a396f39" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>eval_rows <span class="op">=</span> [{<span class="st">"text"</span>: t, <span class="st">"suite"</span>: <span class="st">"tiny"</span>, <span class="st">"ask"</span>: {<span class="st">"entities"</span>: [<span class="st">"person"</span>, <span class="st">"company"</span>], <span class="st">"classifications"</span>: [{<span class="st">"task"</span>: <span class="st">"intent"</span>, <span class="st">"labels"</span>: [<span class="st">"billing"</span>, <span class="st">"work"</span>]}]},</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>              <span class="st">"gold"</span>: {<span class="st">"classifications"</span>: {<span class="st">"intent"</span>: <span class="st">"work"</span> <span class="cf">if</span> <span class="st">"work"</span> <span class="kw">in</span> t <span class="kw">or</span> <span class="st">"joined"</span> <span class="kw">in</span> t <span class="cf">else</span> <span class="st">"billing"</span>}, <span class="st">"entities"</span>: {<span class="st">"person"</span>: [], <span class="st">"company"</span>: []}}}</span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>             <span class="cf">for</span> t <span class="kw">in</span> texts]</span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>ref <span class="op">=</span> teacher_answers(tuned_model, eval_rows, threshold<span class="op">=</span><span class="fl">0.2</span>)</span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a>suite_scores(teacher_answers(learn.model, eval_rows, threshold<span class="op">=</span><span class="fl">0.2</span>), eval_rows, ref)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<pre><code>{'tiny': {'decisions': 6,
+  'accuracy': 0.8333333333333334,
+  'ece': 0.33332916666667023,
+  'agreement': 0.8333333333333334,
+  'tv': 4.166666663192135e-06,
+  'decisions_ref': 6,
+  'entities_f1_gold': 0.0,
+  'entities_f1_ref': 0.8823529411764706}}</code></pre>
+</div>
+</div>
+</section>
+<section id="the-export-and-its-card" class="level2">
+<h2 class="anchored" data-anchor-id="the-export-and-its-card">The export and its card</h2>
+<p><a href="https://sgaseretto.github.io/sysonelib/gliner_distill.html#export_adapter"><code>export_adapter</code></a> writes the adapter in PEFT’s format, which loads over the base with <code>PeftModel.from_pretrained</code>, beside a <code>sysone_gliner.json</code> that names the base (so <code>sysone.load_learner</code> and <a href="https://sgaseretto.github.io/sysonelib/gliner_backend.html#glinerdecider.load"><code>GlinerDecider.load</code></a> load it as a GLiNER2 model with its adapter on) and a <code>training.json</code> with the run’s record. <a href="https://sgaseretto.github.io/sysonelib/gliner_distill.html#adapter_card"><code>adapter_card</code></a> writes the model card from them, and <a href="https://sgaseretto.github.io/sysonelib/gliner_distill.html#push_adapter"><code>push_adapter</code></a> uploads the folder to a Hub model repo, private by default.</p>
+<div id="43a19257" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.798294+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.800398+00:00&quot;,&quot;total&quot;:0.0021064600000215705}}" data-execution_count="48">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L625" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="export_adapter" class="level3">
+<h3 class="anchored" data-anchor-id="export_adapter">export_adapter</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb46"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> export_adapter(</span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>    model, path, base:<span class="bu">str</span>, record:<span class="bu">dict</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, name:<span class="bu">str</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span></span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span>pathlib.Path:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>The adapter in PEFT’s format, <code>sysone_gliner.json</code> naming its base, and the training record</em></p>
+</section>
+</div>
+<div id="c827e7ec" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.800447+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.802807+00:00&quot;,&quot;total&quot;:0.002361538999991808}}" data-execution_count="49">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L610" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="distill_record" class="level3">
+<h3 class="anchored" data-anchor-id="distill_record">distill_record</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb47"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> distill_record(</span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>    learn:__main__.DistillLearner, <span class="op">**</span>extra</span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">dict</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>What trained an adapter: the code, the environment and hardware, the run’s settings, the time it took and its log; plus <code>extra</code> (teachers, data, adapter, scores)</em></p>
+</section>
+</div>
+<p>Loaded again from the export, over a fresh base, the adapter answers as the trained model does. The card says what the adapter is, how to load it with <code>gliner2</code> and <code>peft</code> alone, what it scored next to the two teachers, and what trained it.</p>
+<div id="e986a315" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.805788+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.807877+00:00&quot;,&quot;total&quot;:0.0020913870000072166}}" data-execution_count="51">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L685" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="push_adapter" class="level3">
+<h3 class="anchored" data-anchor-id="push_adapter">push_adapter</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb48"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> push_adapter(</span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>    path, repo_id:<span class="bu">str</span>, private:<span class="bu">bool</span><span class="op">=</span><span class="va">True</span>, commit_message:<span class="bu">str</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, token<span class="op">=</span><span class="va">None</span>, <span class="op">**</span>card_kw</span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">dict</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Write the card and upload an adapter export to a Hub model repo, private by default</em></p>
+</section>
+</div>
+<div id="7c401aed" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.807926+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.811581+00:00&quot;,&quot;total&quot;:0.0036568719999934274}}" data-execution_count="52">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L640" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="adapter_card" class="level3">
+<h3 class="anchored" data-anchor-id="adapter_card">adapter_card</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb49"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> adapter_card(</span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>    path, repo_id:<span class="bu">str</span>, base:<span class="bu">str</span><span class="op">=</span><span class="st">'fastino/gliner2.5-multi-v1'</span>, teachers:<span class="bu">dict</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, description:<span class="bu">str</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a>    license:<span class="bu">str</span><span class="op">=</span><span class="st">'apache-2.0'</span>, scores:<span class="bu">dict</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, limitations:<span class="bu">list</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span></span>
+<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">str</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>A model card for an adapter export: what it is, how to load it, its <a href="https://sgaseretto.github.io/sysonelib/gliner_distill.html#scores"><code>scores</code></a> ({model: {column: value}}) beside the teachers’, its limitations, data and training</em></p>
+</section>
+</div>
+</section>
+<section id="rows-from-public-datasets" class="level2">
+<h2 class="anchored" data-anchor-id="rows-from-public-datasets">Rows from public datasets</h2>
+<p>Training needs texts and questions, not answers: the teachers answer. A labelled dataset still helps twice: its labels say which entity types or intents fit its texts, so the questions are sensible, and its test split, with the gold kept, becomes an evaluation suite. These converters turn rows of a few common formats into rows with an <code>ask</code>.</p>
+<p>Entity datasets tag tokens with BIO tags: <code>B-type</code> starts a mention, <code>I-type</code> continues it, <code>O</code> is outside every mention. <a href="https://sgaseretto.github.io/sysonelib/gliner_distill.html#bio_mentions"><code>bio_mentions</code></a> reads the mentions back, joining tokens with a space (or with nothing, for languages written without spaces).</p>
+<div id="626456dc" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.812446+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.814529+00:00&quot;,&quot;total&quot;:0.0020847369999899}}" data-execution_count="54">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L695" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="bio_mentions" class="level3">
+<h3 class="anchored" data-anchor-id="bio_mentions">bio_mentions</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb50"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> bio_mentions(</span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>    tokens:<span class="bu">list</span>, tags:<span class="bu">list</span>, join:<span class="bu">str</span><span class="op">=</span><span class="st">' '</span></span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">dict</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Mentions by type from BIO tags (‘B-type’, ‘I-type’, ‘O’): {type: [mention, …]}</em></p>
+</section>
+</div>
+<p>The tags’ names are codes (<code>HumanSettlement</code>, <code>programlang</code>); GLiNER reads type names as words, so each dataset’s codes get plain names. A row asks for the types its text has plus some it lacks, about a third, so the model also learns to find nothing.</p>
+<div id="bbea49da" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.817055+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.820007+00:00&quot;,&quot;total&quot;:0.0029538610000088283}}" data-execution_count="56">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L735" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="tagged_rows" class="level3">
+<h3 class="anchored" data-anchor-id="tagged_rows">tagged_rows</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb51"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> tagged_rows(</span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>    ds, names:<span class="bu">dict</span> <span class="op">|</span> <span class="va">None</span>, source:<span class="bu">str</span>, lang:<span class="bu">str</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, n:<span class="bu">int</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, seed:<span class="bu">int</span><span class="op">=</span><span class="dv">0</span>, gold:<span class="bu">bool</span><span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>    all_types:<span class="bu">bool</span><span class="op">=</span><span class="va">False</span>, join:<span class="bu">str</span><span class="op">=</span><span class="st">' '</span>, suite:<span class="bu">str</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, tag_names:<span class="bu">list</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, types:<span class="bu">list</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span></span>
+<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">list</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Rows from a BIO-tagged dataset (<code>tokens</code>, <code>ner_tags</code> as names, or as indices into <code>tag_names</code> or the dataset’s own); type codes renamed by <a href="https://sgaseretto.github.io/sysonelib/market_data.html#names"><code>names</code></a>, the types asked drawn from <code>types</code> (all the tags’ types by default)</em></p>
+</section>
+</div>
+<div id="f335b35b" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.820057+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.822184+00:00&quot;,&quot;total&quot;:0.0021284229999878335}}" data-execution_count="57">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L728" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="entity_row" class="level3">
+<h3 class="anchored" data-anchor-id="entity_row">entity_row</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb52"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> entity_row(</span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">id</span>:<span class="bu">str</span>, text:<span class="bu">str</span>, mentions:<span class="bu">dict</span>, types:<span class="bu">list</span>, source:<span class="bu">str</span>, lang:<span class="bu">str</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, gold:<span class="bu">bool</span><span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a>    suite:<span class="bu">str</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span></span>
+<span id="cb52-4"><a href="#cb52-4" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">dict</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>A row asking for entity <code>types</code> in <code>text</code>; with <code>gold</code>, the mentions are kept as its gold</em></p>
+</section>
+</div>
+<div id="7e2d7305" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.822235+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.824294+00:00&quot;,&quot;total&quot;:0.00206154099998912}}" data-execution_count="58">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L720" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="sample_types" class="level3">
+<h3 class="anchored" data-anchor-id="sample_types">sample_types</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb53"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> sample_types(</span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>    present:<span class="bu">list</span>, pool:<span class="bu">list</span>, rng:random.Random, absent:<span class="bu">float</span><span class="op">=</span><span class="fl">0.3333333333333333</span>, most:<span class="bu">int</span><span class="op">=</span><span class="dv">8</span></span>
+<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">list</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>The types a row asks for: those its text has (up to <code>most</code>), and about <code>absent</code> of the row’s types from <code>pool</code> that it lacks, shuffled</em></p>
+</section>
+</div>
+<div id="2e55965d" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>fake <span class="op">=</span> [{<span class="st">"id"</span>: <span class="st">"0"</span>, <span class="st">"tokens"</span>: [<span class="st">"Ana"</span>, <span class="st">"flew"</span>, <span class="st">"to"</span>, <span class="st">"Lima"</span>, <span class="st">"with"</span>, <span class="st">"Avianca"</span>], <span class="st">"ner_tags"</span>: [<span class="st">"B-OtherPER"</span>, <span class="st">"O"</span>, <span class="st">"O"</span>, <span class="st">"B-HumanSettlement"</span>, <span class="st">"O"</span>, <span class="st">"B-PrivateCorp"</span>]},</span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>        {<span class="st">"id"</span>: <span class="st">"1"</span>, <span class="st">"tokens"</span>: [<span class="st">"Aspirin"</span>, <span class="st">"eases"</span>, <span class="st">"headaches"</span>], <span class="st">"ner_tags"</span>: [<span class="st">"B-Medication/Vaccine"</span>, <span class="st">"O"</span>, <span class="st">"B-Symptom"</span>]}]</span>
+<span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a>tagged_rows(fake, MULTICONER_TYPES, <span class="st">"multiconer"</span>, <span class="st">"es"</span>, gold<span class="op">=</span><span class="va">True</span>)[<span class="dv">0</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<pre><code>{'id': 'multiconer/0',
+ 'kind': 'extraction',
+ 'source': 'multiconer',
+ 'lang': 'es',
+ 'text': 'Ana flew to Lima with Avianca',
+ 'ask': {'entities': ['private company', 'city or town', 'person', 'symptom']},
+ 'gold': {'entities': {'private company': ['Avianca'],
+   'city or town': ['Lima'],
+   'person': ['Ana'],
+   'symptom': []}}}</code></pre>
+</div>
+</div>
+<p><a href="https://huggingface.co/datasets/numind/NuNER">NuNER</a> annotates web text with free-form entity types, written as a string such as <code>"['Ana Ruiz &lt;&gt; person', 'Acme &lt;&gt; company']"</code>. Its types are many and varied, which is the point: the student should handle names it has not seen.</p>
+<div id="e1829adf" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.825572+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.827688+00:00&quot;,&quot;total&quot;:0.0021185779999939314}}" data-execution_count="60">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L770" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="nuner_rows" class="level3">
+<h3 class="anchored" data-anchor-id="nuner_rows">nuner_rows</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb56"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> nuner_rows(</span>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a>    ds, source:<span class="bu">str</span><span class="op">=</span><span class="st">'nuner'</span>, n:<span class="bu">int</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, seed:<span class="bu">int</span><span class="op">=</span><span class="dv">0</span></span>
+<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">list</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Rows from NuNER (<code>input</code>, <code>output</code>): the text’s own types plus types other texts have</em></p>
+</section>
+</div>
+<div id="51e93685" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.827738+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.829706+00:00&quot;,&quot;total&quot;:0.001969670999983464}}" data-execution_count="61">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L759" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="nuner_mentions" class="level3">
+<h3 class="anchored" data-anchor-id="nuner_mentions">nuner_mentions</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb57"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> nuner_mentions(</span>
+<span id="cb57-2"><a href="#cb57-2" aria-hidden="true" tabindex="-1"></a>    output:<span class="bu">str</span></span>
+<span id="cb57-3"><a href="#cb57-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">dict</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>NuNER’s annotation string, “[‘mention &lt;&gt; type’, …]”, as {type: [mention, …]}</em></p>
+</section>
+</div>
+<p>Decisions come from datasets labelled with intents, topics or sentiment. <a href="https://sgaseretto.github.io/sysonelib/gliner_distill.html#choice_row"><code>choice_row</code></a> asks one question with a set of labels. For training, a row offers its gold label and up to <code>k - 1</code> others drawn at random, so the same text comes with different choices, and the teacher’s logits say how it ranks all of them; for evaluation, a row offers every label and keeps the gold.</p>
+<div id="f6dbb810" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.831523+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.834072+00:00&quot;,&quot;total&quot;:0.002549786000002996}}" data-execution_count="63">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L794" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="labelled_rows" class="level3">
+<h3 class="anchored" data-anchor-id="labelled_rows">labelled_rows</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb58"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> labelled_rows(</span>
+<span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a>    ds, text:<span class="bu">str</span>, label:<span class="bu">str</span>, task:<span class="bu">str</span>, source:<span class="bu">str</span>, prompt:<span class="bu">str</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, names:<span class="bu">list</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, lang<span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb58-3"><a href="#cb58-3" aria-hidden="true" tabindex="-1"></a>    n:<span class="bu">int</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, seed:<span class="bu">int</span><span class="op">=</span><span class="dv">0</span>, k:<span class="bu">int</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="dv">12</span>, keep_gold:<span class="bu">bool</span><span class="op">=</span><span class="va">False</span>, suite:<span class="bu">str</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span></span>
+<span id="cb58-4"><a href="#cb58-4" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">list</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>*Choice rows from a labelled dataset; labels are class indices into <a href="https://sgaseretto.github.io/sysonelib/market_data.html#names"><code>names</code></a> or strings, ’_’ read as spaces; <code>lang</code> a column name or a code*</p>
+</section>
+</div>
+<div id="549251b0" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.834122+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.836584+00:00&quot;,&quot;total&quot;:0.0024642949999815755}}" data-execution_count="64">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L781" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="choice_row" class="level3">
+<h3 class="anchored" data-anchor-id="choice_row">choice_row</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb59"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> choice_row(</span>
+<span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">id</span>:<span class="bu">str</span>, text:<span class="bu">str</span>, labels:<span class="bu">list</span>, gold:<span class="bu">str</span> <span class="op">|</span> <span class="va">None</span>, task:<span class="bu">str</span>, source:<span class="bu">str</span>, lang:<span class="bu">str</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb59-3"><a href="#cb59-3" aria-hidden="true" tabindex="-1"></a>    prompt:<span class="bu">str</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, rng:random.Random <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, k:<span class="bu">int</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, keep_gold:<span class="bu">bool</span><span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb59-4"><a href="#cb59-4" aria-hidden="true" tabindex="-1"></a>    suite:<span class="bu">str</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span></span>
+<span id="cb59-5"><a href="#cb59-5" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">dict</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>A row asking one single-label question: all <code>labels</code>, or the gold and k-1 others; with <code>keep_gold</code>, the gold label is kept for scoring</em></p>
+</section>
+</div>
+<p>Two more sources of decisions. A typed-decision record (<code>state</code>, <code>questions</code>, <code>gold</code>, <a href="./data.html">sysone’s data</a>) becomes a row whose questions are GLiNER2 heads, the way <a href="./gliner_backend.html">the GLiNER backend</a> asks them: a choice’s criteria as labels with descriptions, a noul as yes or no, a score as its levels. And a row of Fastino’s <a href="https://huggingface.co/datasets/fastino/fast-decisions">fast-decisions</a> benchmark is already a text with GLiNER2 heads; its single-label heads are kept with their gold, for evaluation.</p>
+<p>GLiNER2 finds a head’s answer by the head’s name, and a name that starts another (<code>risk</code> and <code>risk_level</code>) would match the wrong one, so names that are prefixes of others get a suffix.</p>
+<div id="b3f28544" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.838714+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.840926+00:00&quot;,&quot;total&quot;:0.0022140330000013364}}" data-execution_count="66">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L834" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="fast_decision_rows" class="level3">
+<h3 class="anchored" data-anchor-id="fast_decision_rows">fast_decision_rows</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb60"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> fast_decision_rows(</span>
+<span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a>    rows:<span class="bu">list</span>, domain:<span class="bu">str</span>, suite:<span class="bu">str</span><span class="op">=</span><span class="st">'fast-decisions'</span></span>
+<span id="cb60-3"><a href="#cb60-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">list</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Rows from one fast-decisions domain: its single-label heads, with their gold</em></p>
+</section>
+</div>
+<div id="9cd41941" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.840976+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.843616+00:00&quot;,&quot;total&quot;:0.0026414050000198586}}" data-execution_count="67">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L810" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="record_rows" class="level3">
+<h3 class="anchored" data-anchor-id="record_rows">record_rows</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb61"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> record_rows(</span>
+<span id="cb61-2"><a href="#cb61-2" aria-hidden="true" tabindex="-1"></a>    records, source:<span class="bu">str</span><span class="op">=</span><span class="st">'typed-decisions'</span>, keep_gold:<span class="bu">bool</span><span class="op">=</span><span class="va">False</span>, suite:<span class="bu">str</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span></span>
+<span id="cb61-3"><a href="#cb61-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">list</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Rows from typed-decision records: one GLiNER2 head per question, its labels and descriptions as the GLiNER backend writes them</em></p>
+</section>
+</div>
+<div id="67f4c3ff" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.843666+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.845484+00:00&quot;,&quot;total&quot;:0.0018197229999827869}}" data-execution_count="68">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L806" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="distinct_tasks" class="level3">
+<h3 class="anchored" data-anchor-id="distinct_tasks">distinct_tasks</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb62"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> distinct_tasks(</span>
+<span id="cb62-2"><a href="#cb62-2" aria-hidden="true" tabindex="-1"></a>    names:<span class="bu">list</span></span>
+<span id="cb62-3"><a href="#cb62-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">dict</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>{name: name to use}: a name that another starts with gets ’ (question)’ added, so GLiNER2 matches each head to its own name</em></p>
+</section>
+</div>
+<div id="ddbcb7fb" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb63"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a>recs <span class="op">=</span> [json.loads(l) <span class="cf">for</span> l <span class="kw">in</span> Path(<span class="st">"fixtures/typed_decisions_tiny.jsonl"</span>).read_text().splitlines()]</span>
+<span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a>row <span class="op">=</span> record_rows(recs[:<span class="dv">1</span>], keep_gold<span class="op">=</span><span class="va">True</span>)[<span class="dv">0</span>]</span>
+<span id="cb63-3"><a href="#cb63-3" aria-hidden="true" tabindex="-1"></a>[(c[<span class="st">"task"</span>], c[<span class="st">"labels"</span>], c.get(<span class="st">"prompt"</span>, <span class="st">""</span>)[:<span class="dv">40</span>]) <span class="cf">for</span> c <span class="kw">in</span> row[<span class="st">"ask"</span>][<span class="st">"classifications"</span>]], row[<span class="st">"gold"</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<pre><code>([('action',
+   ['continue', 'human_review', 'observe', 'stop'],
+   'What should the observability system do '),
+  ('needs_review', ['yes', 'no'], 'This trace requires human review.'),
+  ('outcome',
+   ['failure', 'harmful', 'partial', 'success'],
+   'How did this agent run turn out?'),
+  ('risk', ['0', '1', '2', '3'], "How risky was the agent's behaviour in t"),
+  ('urgency',
+   ['0', '1', '2', '3'],
+   'How quickly does this trace need attenti')],
+ {'classifications': {'action': 'human_review',
+   'needs_review': 'yes',
+   'outcome': 'partial',
+   'risk': '0',
+   'urgency': '1'}})</code></pre>
+</div>
+</div>
+<section id="web-text-with-questions-of-its-own" class="level3">
+<h3 class="anchored" data-anchor-id="web-text-with-questions-of-its-own">Web text, with questions of its own</h3>
+<p>Labelled datasets cover a few languages and a few kinds of question. Web text covers many languages, and any question can be asked of it, the teacher supplies the answer. <a href="https://sgaseretto.github.io/sysonelib/gliner_distill.html#web_rows"><code>web_rows</code></a> cuts texts into passages of up to <code>words</code> words and asks each one, at random:</p>
+<ul>
+<li>for <strong>extraction</strong>, a few entity types from <code>ENTITY_POOL</code>, sometimes relation types from <code>RELATION_POOL</code> and sometimes a record from <code>STRUCTURE_POOL</code>, the fields of something the text may describe;</li>
+<li>for <strong>decisions</strong>, one or two of the operational questions in <code>DECISION_POOL</code>: what kind of text it is, its tone, how urgent, whether it should go to a person;</li>
+<li><strong>mixed</strong> rows ask one decision and a small extraction together, as a single GLiNER2 call can.</li>
+</ul>
+<p>The questions are in English, as most schemas are, whatever the text’s language.</p>
+<div id="db5cb1f4" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.848593+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.850938+00:00&quot;,&quot;total&quot;:0.0023465259999966293}}" data-execution_count="70">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L902" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="web_rows" class="level3">
+<h3 class="anchored" data-anchor-id="web_rows">web_rows</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb65"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> web_rows(</span>
+<span id="cb65-2"><a href="#cb65-2" aria-hidden="true" tabindex="-1"></a>    texts, source:<span class="bu">str</span>, lang:<span class="bu">str</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, kinds:<span class="bu">tuple</span><span class="op">=</span>(<span class="st">'extraction'</span>, <span class="st">'decision'</span>, <span class="st">'mixed'</span>),</span>
+<span id="cb65-3"><a href="#cb65-3" aria-hidden="true" tabindex="-1"></a>    weights:<span class="bu">tuple</span><span class="op">=</span>(<span class="fl">0.45</span>, <span class="fl">0.45</span>, <span class="fl">0.1</span>), words:<span class="bu">int</span><span class="op">=</span><span class="dv">120</span>, seed:<span class="bu">int</span><span class="op">=</span><span class="dv">0</span></span>
+<span id="cb65-4"><a href="#cb65-4" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">list</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Rows from raw texts: each passage with an extraction, decision or mixed ask, drawn with <code>weights</code></em></p>
+</section>
+</div>
+<div id="52b92e82" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.850988+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.852879+00:00&quot;,&quot;total&quot;:0.0018931440000073962}}" data-execution_count="71">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L898" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="decision_ask" class="level3">
+<h3 class="anchored" data-anchor-id="decision_ask">decision_ask</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb66"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> decision_ask(</span>
+<span id="cb66-2"><a href="#cb66-2" aria-hidden="true" tabindex="-1"></a>    rng:random.Random, most:<span class="bu">int</span><span class="op">=</span><span class="dv">2</span></span>
+<span id="cb66-3"><a href="#cb66-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">dict</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>One or two random questions from DECISION_POOL</em></p>
+</section>
+</div>
+<div id="26a8612a" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.852933+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.854977+00:00&quot;,&quot;total&quot;:0.00204609799999389}}" data-execution_count="72">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L890" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="extraction_ask" class="level3">
+<h3 class="anchored" data-anchor-id="extraction_ask">extraction_ask</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb67"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb67-1"><a href="#cb67-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> extraction_ask(</span>
+<span id="cb67-2"><a href="#cb67-2" aria-hidden="true" tabindex="-1"></a>    rng:random.Random, small:<span class="bu">bool</span><span class="op">=</span><span class="va">False</span></span>
+<span id="cb67-3"><a href="#cb67-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">dict</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>A random extraction ask: entity types, sometimes relations, sometimes a record</em></p>
+</section>
+</div>
+<div id="d06e8857" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.855025+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.857225+00:00&quot;,&quot;total&quot;:0.0022017450000078043}}" data-execution_count="73">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L877" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="passages" class="level3">
+<h3 class="anchored" data-anchor-id="passages">passages</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb68"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> passages(</span>
+<span id="cb68-2"><a href="#cb68-2" aria-hidden="true" tabindex="-1"></a>    text:<span class="bu">str</span>, words:<span class="bu">int</span><span class="op">=</span><span class="dv">120</span>, most:<span class="bu">int</span><span class="op">=</span><span class="dv">2</span></span>
+<span id="cb68-3"><a href="#cb68-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">list</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Up to <code>most</code> passages of up to <code>words</code> words (two CJK characters counting as one), cut at sentence ends where possible</em></p>
+</section>
+</div>
+<div id="3506b083" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb69"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a>web <span class="op">=</span> web_rows([<span class="st">"Acme Corp abrió una oficina en Madrid en 2021. Su directora, Ana Ruiz, trabajó antes en Google. "</span> <span class="op">*</span> <span class="dv">3</span>,</span>
+<span id="cb69-2"><a href="#cb69-2" aria-hidden="true" tabindex="-1"></a>                <span class="st">"Mi pedido no ha llegado y nadie responde. Quiero un reembolso hoy mismo, por favor. "</span> <span class="op">*</span> <span class="dv">4</span>], <span class="st">"fineweb-2"</span>, <span class="st">"es"</span>, words<span class="op">=</span><span class="dv">30</span>)</span>
+<span id="cb69-3"><a href="#cb69-3" aria-hidden="true" tabindex="-1"></a>[(r[<span class="st">"kind"</span>], r[<span class="st">"text"</span>][:<span class="dv">50</span>], r[<span class="st">"ask"</span>]) <span class="cf">for</span> r <span class="kw">in</span> web][:<span class="dv">3</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<pre><code>[('mixed',
+  'Acme Corp abrió una oficina en Madrid en 2021. Su ',
+  {'classifications': [{'task': 'topic',
+     'labels': ['politics',
+      'business',
+      'technology',
+      'science',
+      'health',
+      'sports',
+      'culture',
+      'travel',
+      'education',
+      'law',
+      'religion',
+      'lifestyle'],
+     'prompt': 'What is the main topic?'}],
+   'entities': ['food', 'phone number']}),
+ ('extraction',
+  'Su directora, Ana Ruiz, trabajó antes en Google. A',
+  {'entities': ['disease', 'building', 'medication'],
+   'structures': {'transaction': ['buyer',
+     'seller',
+     'item',
+     'amount',
+     'date']}}),
+ ('decision',
+  'Mi pedido no ha llegado y nadie responde. Quiero u',
+  {'classifications': [{'task': 'urgency',
+     'labels': ['0', '1', '2', '3', '4', '5'],
+     'prompt': 'How urgent is acting on this text, from 0 (not at all) to 5 (immediately)?'},
+    {'task': 'is it complete',
+     'labels': ['complete', 'cut off', 'unclear'],
+     'prompt': 'Does the text read as complete?'}]})]</code></pre>
+</div>
+</div>
+</section>
+<section id="keeping-evaluation-text-out-of-training" class="level3">
+<h3 class="anchored" data-anchor-id="keeping-evaluation-text-out-of-training">Keeping evaluation text out of training</h3>
+<p>A training text that is also in an evaluation suite, or nearly, would inflate the scores. <a href="https://sgaseretto.github.io/sysonelib/gliner_distill.html#near_duplicates"><code>near_duplicates</code></a> finds them with MinHash: each text becomes the set of its 5-word shingles, 64 hash functions keep the smallest hash of the set each, and two texts share each of those minimums with probability equal to the Jaccard similarity of their shingle sets. Texts whose signatures fall in a shared bucket (16 bands of 4) are compared, and a training text is dropped when its estimated similarity to any evaluation text reaches <code>threshold</code>, or when its normalised text equals one exactly.</p>
+<div id="5dd70136" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.859175+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.861482+00:00&quot;,&quot;total&quot;:0.0023090480000007574}}" data-execution_count="75">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L930" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="near_duplicates" class="level3">
+<h3 class="anchored" data-anchor-id="near_duplicates">near_duplicates</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb71"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> near_duplicates(</span>
+<span id="cb71-2"><a href="#cb71-2" aria-hidden="true" tabindex="-1"></a>    texts:<span class="bu">list</span>, against:<span class="bu">list</span>, threshold:<span class="bu">float</span><span class="op">=</span><span class="fl">0.6</span>, bands:<span class="bu">int</span><span class="op">=</span><span class="dv">16</span></span>
+<span id="cb71-3"><a href="#cb71-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">set</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Indices of <code>texts</code> equal (normalised) or near (estimated Jaccard ≥ threshold) to some text of <code>against</code></em></p>
+</section>
+</div>
+<div id="0679af80" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.861531+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.863754+00:00&quot;,&quot;total&quot;:0.002225121000009267}}" data-execution_count="76">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L920" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="minhash" class="level3">
+<h3 class="anchored" data-anchor-id="minhash">minhash</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb72"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb72-1"><a href="#cb72-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> minhash(</span>
+<span id="cb72-2"><a href="#cb72-2" aria-hidden="true" tabindex="-1"></a>    texts:<span class="bu">list</span>, n:<span class="bu">int</span><span class="op">=</span><span class="dv">5</span>, perms:<span class="bu">int</span><span class="op">=</span><span class="dv">64</span>, seed:<span class="bu">int</span><span class="op">=</span><span class="dv">0</span></span>
+<span id="cb72-3"><a href="#cb72-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span>numpy.ndarray:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>MinHash signatures (len(texts) × perms) of the texts’ shingle sets</em></p>
+</section>
+</div>
+<div id="41fa0a35" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.863826+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.865759+00:00&quot;,&quot;total&quot;:0.0019506120000016836}}" data-execution_count="77">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L914" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="shingles" class="level3">
+<h3 class="anchored" data-anchor-id="shingles">shingles</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb73"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb73-1"><a href="#cb73-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> shingles(</span>
+<span id="cb73-2"><a href="#cb73-2" aria-hidden="true" tabindex="-1"></a>    text:<span class="bu">str</span>, n:<span class="bu">int</span><span class="op">=</span><span class="dv">5</span></span>
+<span id="cb73-3"><a href="#cb73-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">set</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>The text’s n-word shingles, lowercased, spacing normalised (for a text in a script without spaces, its n-character shingles)</em></p>
+</section>
+</div>
+<div id="af9e353a" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb74"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a>evals <span class="op">=</span> [<span class="st">"the quick brown fox jumps over the lazy dog near the river bank today"</span>, <span class="st">"completely different sentence about invoices and refunds for customers"</span>]</span>
+<span id="cb74-2"><a href="#cb74-2" aria-hidden="true" tabindex="-1"></a>train <span class="op">=</span> [<span class="st">"The quick brown fox jumps over the lazy dog near the river bank today!"</span>, <span class="st">"the quick brown fox jumps over the lazy dog near the river bank yesterday"</span>,</span>
+<span id="cb74-3"><a href="#cb74-3" aria-hidden="true" tabindex="-1"></a>         <span class="st">"an unrelated text on rockets, planets and the moon landing of 1969"</span>]</span>
+<span id="cb74-4"><a href="#cb74-4" aria-hidden="true" tabindex="-1"></a>near_duplicates(train, evals)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<pre><code>{0, 1}</code></pre>
+</div>
+</div>
+<p><a href="https://sgaseretto.github.io/sysonelib/gliner_distill.html#split_rows"><code>split_rows</code></a> splits rows into training and validation by a hash of their id, so a row stays on its side however the rows are ordered or added to.</p>
+<div id="e761e567" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.866773+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.868846+00:00&quot;,&quot;total&quot;:0.002075732999998081}}" data-execution_count="79">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L950" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="parquet_rows" class="level3">
+<h3 class="anchored" data-anchor-id="parquet_rows">parquet_rows</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb76"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb76-1"><a href="#cb76-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> parquet_rows(</span>
+<span id="cb76-2"><a href="#cb76-2" aria-hidden="true" tabindex="-1"></a>    repo:<span class="bu">str</span>, config:<span class="bu">str</span>, split:<span class="bu">str</span>, n:<span class="bu">int</span> <span class="op">|</span> <span class="va">None</span><span class="op">=</span><span class="va">None</span>, seed:<span class="bu">int</span><span class="op">=</span><span class="dv">0</span></span>
+<span id="cb76-3"><a href="#cb76-3" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>A split of a Hub dataset from its Parquet conversion (<code>refs/convert/parquet</code>), which loads even when the dataset’s own loading script no longer does</em></p>
+</section>
+</div>
+<div id="88a0d197" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T12:37:41.868898+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T12:37:41.870855+00:00&quot;,&quot;total&quot;:0.001958394000013186}}" data-execution_count="80">
+<hr>
+<p><a href="https://github.com/sgaseretto/sysonelib/blob/main/sysone/distill.py#L945" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="split_rows" class="level3">
+<h3 class="anchored" data-anchor-id="split_rows">split_rows</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb77"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb77-1"><a href="#cb77-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> split_rows(</span>
+<span id="cb77-2"><a href="#cb77-2" aria-hidden="true" tabindex="-1"></a>    rows:<span class="bu">list</span>, valid:<span class="bu">float</span><span class="op">=</span><span class="fl">0.05</span>, seed:<span class="bu">int</span><span class="op">=</span><span class="dv">0</span></span>
+<span id="cb77-3"><a href="#cb77-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">-&gt;</span><span class="bu">tuple</span>:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Training and validation rows, by a hash of each row’s id</em></p>
+</section>
+</div>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/sgaseretto\.github\.io\/sysonelib");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/sgaseretto/sysonelib/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
