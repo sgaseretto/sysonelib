@@ -24,6 +24,7 @@ from .models import *
 from .data import TypedDecisions
 from .learner import Learner
 from .record import training_record, installed_packages
+from .backends import DecisionBackend, IMAGE_KEYS
 
 # %% ../nbs/06_inference.ipynb #de81cc45
 def default_device() -> torch.device:
@@ -544,11 +545,14 @@ class OnnxDecider(Decider):
 def _server_paths(state):
     "Image values of a state that are not inline data URLs"
     if not isinstance(state, dict): return []
-    return [v for k, v in state.items() if k in ("image", "images") for v in (v if isinstance(v, list) else [v])
+    return [v for k, v in state.items() if k in IMAGE_KEYS for v in (v if isinstance(v, list) else [v])
             if isinstance(v, str) and not v.startswith("data:image/")]
 
-def serve_app(decider:Decider, max_questions:int=64, allow_image_paths:bool=False):
+def serve_app(decider:DecisionBackend, max_questions:int=64, allow_image_paths:bool=False):
     "A FastAPI app answering `POST /v1/systemone` and `GET /health` with `decider`, and SageMaker's `GET /ping` and `POST /invocations`"
+    if not isinstance(decider, DecisionBackend):
+        miss = [m for m in ("name", "device", "answer", "predict", "predict_batch") if not hasattr(decider, m)]
+        raise TypeError(f"{type(decider).__name__} is not a DecisionBackend, so serve_app cannot serve it: no {', '.join(miss)}")
     from fastapi import FastAPI, HTTPException, Request
     app = FastAPI(title=f"sysone · {decider.name}")
 
